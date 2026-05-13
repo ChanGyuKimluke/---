@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>120일 이동평균선 돌파 종목 스크리너</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3252;
+      --accent: #4f8ef7;
+      --accent2: #34d399;
+      --danger: #f87171;
+      --text: #e2e8f0;
+      --text-muted: #8892a4;
+      --up: #34d399;
+      --down: #f87171;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .logo svg { width: 28px; height: 28px; }
+
+    .header-meta {
+      font-size: .8rem;
+      color: var(--text-muted);
+    }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem 1.4rem;
+      border-radius: 8px;
+      border: none;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: .88; }
+
+    .filter-group {
+      display: flex;
+      gap: .4rem;
+      background: var(--surface);
+      padding: .3rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      padding: .35rem .9rem;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: .85rem;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .55rem 1rem;
+      color: var(--text);
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    .search-box:focus { border-color: var(--accent); }
+
+    .count-badge {
+      margin-left: auto;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .4rem .9rem;
+      font-size: .85rem;
+      color: var(--text-muted);
+    }
+
+    .count-badge span { color: var(--accent2); font-weight: 700; }
+
+    /* Progress */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: .75rem;
+    }
+
+    .progress-label { font-size: .9rem; color: var(--text-muted); }
+    .progress-pct { font-size: .9rem; font-weight: 700; color: var(--accent); }
+
+    .progress-bar-bg {
+      background: var(--bg);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    .progress-msg {
+      margin-top: .6rem;
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+
+    /* Error */
+    .error-box {
+      background: rgba(248,113,113,.1);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      color: var(--danger);
+      font-size: .9rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+
+    .error-box.visible { display: block; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    thead th {
+      background: var(--surface2);
+      padding: .85rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+      transition: color .15s;
+    }
+
+    thead th:hover { color: var(--text); }
+    thead th.sort-asc::after { content: ' ↑'; color: var(--accent); }
+    thead th.sort-desc::after { content: ' ↓'; color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background .1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+
+    td { padding: .75rem 1rem; }
+
+    .ticker-cell { font-family: monospace; color: var(--text-muted); font-size: .82rem; }
+
+    .name-cell { font-weight: 600; }
+
+    .market-badge {
+      display: inline-block;
+      padding: .15rem .55rem;
+      border-radius: 4px;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .market-badge.KOSPI { background: rgba(79,142,247,.15); color: var(--accent); }
+    .market-badge.KOSDAQ { background: rgba(52,211,153,.15); color: var(--accent2); }
+
+    .price-cell { font-weight: 600; font-family: monospace; }
+
+    .ma-cell { color: var(--text-muted); font-family: monospace; }
+
+    .diff-cell {
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .diff-cell.positive { color: var(--up); }
+
+    /* Empty / loading states */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.1rem; margin-bottom: .5rem; color: var(--text); }
+    .empty-state p { font-size: .88rem; }
+
+    /* Rank badge */
+    .rank { color: var(--text-muted); font-size: .8rem; font-family: monospace; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .page-btn {
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: .85rem;
+      transition: background .15s, color .15s;
+    }
+
+    .page-btn:hover { background: var(--surface2); color: var(--text); }
+    .page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+    .page-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+    .page-info { font-size: .82rem; color: var(--text-muted); padding: 0 .5rem; }
+
+    @media (max-width: 768px) {
+      main { padding: 1rem; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .search-box { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+      <polyline points="16 7 22 7 22 13"></polyline>
+    </svg>
+    120일 이동평균선 돌파 종목 스크리너
+  </div>
+  <div class="header-meta" id="header-meta">KOSPI · KOSDAQ 전체 종목 분석</div>
+</header>
+
+<main>
+  <div class="controls">
+    <button class="btn btn-primary" id="startBtn" onclick="startAnalysis()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+      </svg>
+      분석 시작
+    </button>
+
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="setMarket('ALL', this)">전체</button>
+      <button class="filter-btn" onclick="setMarket('KOSPI', this)">KOSPI</button>
+      <button class="filter-btn" onclick="setMarket('KOSDAQ', this)">KOSDAQ</button>
+    </div>
+
+    <input class="search-box" type="text" id="searchInput" placeholder="종목명 또는 코드 검색..." oninput="onSearch()" />
+
+    <div class="count-badge" id="countBadge"><span id="countNum">0</span>개 종목</div>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-header">
+      <span class="progress-label" id="progressLabel">데이터 수집 중...</span>
+      <span class="progress-pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-msg" id="progressMsg"></div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="table-wrap">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th style="width:50px">#</th>
+          <th onclick="sortBy('ticker')">종목코드</th>
+          <th onclick="sortBy('name')">종목명</th>
+          <th onclick="sortBy('market')">시장</th>
+          <th onclick="sortBy('current_price')" style="text-align:right">현재가</th>
+          <th onclick="sortBy('ma120')" style="text-align:right">120일 MA</th>
+          <th onclick="sortBy('diff_pct')" style="text-align:right">괴리율</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <div class="icon">📊</div>
+              <h3>분석 준비 완료</h3>
+              <p>상단의 <strong>분석 시작</strong> 버튼을 눌러 120일 이평선 돌파 종목을 검색하세요.<br>KOSPI·KOSDAQ 전 종목 대상 분석 (소요 시간: 약 2~4분)</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination" id="pagination" style="display:none"></div>
+  </div>
+</main>
+
+<script>
+  const PAGE_SIZE = 50;
+  let allData = [];
+  let filteredData = [];
+  let currentMarket = 'ALL';
+  let currentSearch = '';
+  let sortKey = 'diff_pct';
+  let sortDir = 'desc';
+  let currentPage = 1;
+  let pollTimer = null;
+
+  function startAnalysis() {
+    const btn = document.getElementById('startBtn');
+    btn.disabled = true;
+    document.getElementById('errorBox').classList.remove('visible');
+    showProgress(true);
+
+    fetch('/api/start', { method: 'POST' })
+      .then(r => r.json())
+      .then(() => { pollStatus(); })
+      .catch(e => showError('서버 연결 실패: ' + e));
+  }
+
+  function pollStatus() {
+    clearTimeout(pollTimer);
+    fetch('/api/status')
+      .then(r => r.json())
+      .then(data => {
+        updateProgress(data);
+        if (data.status === 'done') {
+          loadResults();
+        } else if (data.status === 'error') {
+          showError(data.message || '분석 중 오류가 발생했습니다.');
+          showProgress(false);
+          document.getElementById('startBtn').disabled = false;
+        } else if (data.status === 'running') {
+          pollTimer = setTimeout(pollStatus, 1500);
+        }
+      })
+      .catch(() => { pollTimer = setTimeout(pollStatus, 3000); });
+  }
+
+  function loadResults() {
+    fetch('/api/results?market=' + currentMarket)
+      .then(r => r.json())
+      .then(data => {
+        allData = data.results || [];
+        const updated = data.last_updated ? ` · 기준: ${data.last_updated}` : '';
+        document.getElementById('header-meta').textContent = 'KOSPI · KOSDAQ 전체 종목 분석' + updated;
+        showProgress(false);
+        document.getElementById('startBtn').disabled = false;
+        document.getElementById('startBtn').innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          다시 분석`;
+        applyFilters();
+      })
+      .catch(e => showError('결과 로드 실패: ' + e));
+  }
+
+  function showProgress(show) {
+    document.getElementById('progressWrap').classList.toggle('visible', show);
+  }
+
+  function updateProgress(data) {
+    const total = data.total || 1;
+    const pct = total > 0 ? Math.round((data.progress / total) * 100) : 0;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressLabel').textContent = data.message || '처리 중...';
+    document.getElementById('progressMsg').textContent =
+      total > 0 ? `${data.progress.toLocaleString()} / ${total.toLocaleString()} 처리 완료` : '';
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorBox');
+    el.textContent = '오류: ' + msg;
+    el.classList.add('visible');
+  }
+
+  function setMarket(market, el) {
+    currentMarket = market;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function onSearch() {
+    currentSearch = document.getElementById('searchInput').value.trim().toLowerCase();
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function applyFilters() {
+    filteredData = allData.filter(r => {
+      const marketOk = currentMarket === 'ALL' || r.market === currentMarket;
+      const searchOk = !currentSearch ||
+        r.name.toLowerCase().includes(currentSearch) ||
+        r.ticker.includes(currentSearch);
+      return marketOk && searchOk;
+    });
+
+    // Sort
+    filteredData.sort((a, b) => {
+      let va = a[sortKey], vb = b[sortKey];
+      if (typeof va === 'string') va = va.toLowerCase();
+      if (typeof vb === 'string') vb = vb.toLowerCase();
+      if (va < vb) return sortDir === 'asc' ? -1 : 1;
+      if (va > vb) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+
+    document.getElementById('countNum').textContent = filteredData.length.toLocaleString();
+    renderPage();
+    renderPagination();
+  }
+
+  function sortBy(key) {
+    if (sortKey === key) {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortKey = key;
+      sortDir = key === 'name' || key === 'ticker' || key === 'market' ? 'asc' : 'desc';
+    }
+    document.querySelectorAll('thead th').forEach(th => {
+      th.classList.remove('sort-asc', 'sort-desc');
+    });
+    const ths = document.querySelectorAll('thead th');
+    const keys = ['', 'ticker', 'name', 'market', 'current_price', 'ma120', 'diff_pct'];
+    const idx = keys.indexOf(sortKey);
+    if (idx >= 0) ths[idx].classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+    currentPage = 1;
+    applyFilters();
+  }
+
+  function renderPage() {
+    const tbody = document.getElementById('tableBody');
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageData = filteredData.slice(start, start + PAGE_SIZE);
+
+    if (pageData.length === 0 && allData.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7">
+        <div class="empty-state">
+          <div class="icon">📊</div>
+          <h3>분석 준비 완료</h3>
+          <p>상단의 <strong>분석 시작</strong> 버튼을 눌러 120일 이평선 돌파 종목을 검색하세요.<br>KOSPI·KOSDAQ 전 종목 대상 분석 (소요 시간: 약 2~4분)</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    if (pageData.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <h3>검색 결과 없음</h3>
+          <p>검색어나 필터 조건을 바꿔보세요.</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    const rows = pageData.map((r, i) => {
+      const rank = start + i + 1;
+      const diffClass = r.diff_pct >= 0 ? 'positive' : '';
+      const diffSign = r.diff_pct >= 0 ? '+' : '';
+      return `<tr>
+        <td class="rank">${rank}</td>
+        <td class="ticker-cell">${r.ticker}</td>
+        <td class="name-cell">${esc(r.name)}</td>
+        <td><span class="market-badge ${r.market}">${r.market}</span></td>
+        <td class="price-cell" style="text-align:right">${r.current_price.toLocaleString()}원</td>
+        <td class="ma-cell" style="text-align:right">${Math.round(r.ma120).toLocaleString()}원</td>
+        <td class="diff-cell ${diffClass}" style="text-align:right">${diffSign}${r.diff_pct.toFixed(2)}%</td>
+      </tr>`;
+    });
+
+    tbody.innerHTML = rows.join('');
+  }
+
+  function renderPagination() {
+    const total = filteredData.length;
+    const totalPages = Math.ceil(total / PAGE_SIZE);
+    const pag = document.getElementById('pagination');
+
+    if (totalPages <= 1) { pag.style.display = 'none'; return; }
+    pag.style.display = 'flex';
+
+    let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>&#8249;</button>`;
+
+    const delta = 2;
+    const range = [];
+    for (let i = Math.max(1, currentPage-delta); i <= Math.min(totalPages, currentPage+delta); i++) {
+      range.push(i);
+    }
+    if (range[0] > 1) { html += `<button class="page-btn" onclick="goPage(1)">1</button>`; if (range[0] > 2) html += `<span class="page-info">…</span>`; }
+    range.forEach(p => {
+      html += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+    });
+    if (range[range.length-1] < totalPages) { if (range[range.length-1] < totalPages-1) html += `<span class="page-info">…</span>`; html += `<button class="page-btn" onclick="goPage(${totalPages})">${totalPages}</button>`; }
+
+    html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>&#8250;</button>`;
+    html += `<span class="page-info">${total.toLocaleString()}개 중 ${((currentPage-1)*PAGE_SIZE+1).toLocaleString()}–${Math.min(currentPage*PAGE_SIZE,total).toLocaleString()}</span>`;
+    pag.innerHTML = html;
+  }
+
+  function goPage(p) {
+    const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    renderPage();
+    renderPagination();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Init sort indicator
+  document.querySelectorAll('thead th')[6].classList.add('sort-desc');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이란 전쟁 최신 뉴스 인포그래픽</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --navy-dark:  #0d1b2a;
+    --navy:       #1b365d;
+    --navy-card:  #162a4a;
+    --navy-card2: #122230;
+    --blue:       #1a6bc4;
+    --blue-light: #5bade8;
+    --orange:     #f57c1f;
+    --red-hover:  #ffe5e5;
+    --red-border: #e74c3c;
+    --white:      #ffffff;
+    --gray-mid:   #b0becc;
+    --gray-light: #f0f4f8;
+    --green:      #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    background: var(--navy-dark);
+    color: var(--white);
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── 상단 헤더 ── */
+  header {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1b365d 60%, #0d1b2a 100%);
+    border-bottom: 4px solid var(--orange);
+    padding: 36px 40px 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .header-title-block h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  .header-title-block h1 span {
+    color: var(--orange);
+  }
+  .header-subtitle {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--gray-mid);
+    font-weight: 300;
+  }
+
+  .clock-block {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .clock-label {
+    font-size: 0.72rem;
+    color: var(--gray-mid);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  #live-clock {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  #live-date {
+    font-size: 0.82rem;
+    color: var(--blue-light);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── 흐름 요약 바 ── */
+  .timeline-bar {
+    background: var(--navy);
+    border-bottom: 2px solid rgba(245,124,31,0.3);
+    padding: 14px 40px;
+  }
+  .timeline-bar-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .timeline-bar-inner::-webkit-scrollbar { display: none; }
+  .tl-item {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    gap: 0;
+  }
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+  }
+  .tl-text {
+    font-size: 0.75rem;
+    color: var(--gray-mid);
+    padding: 0 10px;
+  }
+  .tl-text strong { color: var(--white); }
+  .tl-arrow {
+    color: var(--orange);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  /* ── 본문 컨테이너 ── */
+  main {
+    max-width: 1100px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(245,124,31,0.3);
+  }
+
+  /* ── 카드 그리드 ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    gap: 20px;
+  }
+
+  /* ── 카드 ── */
+  .news-card {
+    background: var(--navy-card);
+    border: 1.5px solid rgba(91,173,232,0.15);
+    border-radius: 12px;
+    display: flex;
+    gap: 0;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.22s ease, border-color 0.22s ease,
+                transform 0.18s ease, box-shadow 0.22s ease;
+    position: relative;
+  }
+
+  .news-card:hover {
+    background: #ffe5e5;
+    border-color: var(--red-border);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(231,76,60,0.22);
+    color: #1a1a2e;
+  }
+
+  /* 호버 시 텍스트 색 조정 */
+  .news-card:hover .card-number   { color: var(--red-border); opacity: 0.18; }
+  .news-card:hover .card-source   { color: #c0392b; }
+  .news-card:hover .card-date     { color: #c0392b; }
+  .news-card:hover .card-title    { color: #1a1a2e; }
+  .news-card:hover .card-body     { color: #444; }
+  .news-card:hover .card-tag      { background: var(--red-border); color: #fff; }
+  .news-card:hover .card-link-hint{ color: var(--red-border); }
+  .news-card:hover .accent-bar    { background: var(--red-border); }
+
+  /* 왼쪽 색상 바 */
+  .accent-bar {
+    width: 6px;
+    flex-shrink: 0;
+    background: var(--blue);
+    transition: background 0.22s;
+  }
+
+  /* 카드 내용 */
+  .card-content {
+    flex: 1;
+    padding: 22px 22px 18px;
+    position: relative;
+  }
+
+  /* 배경 번호 */
+  .card-number {
+    position: absolute;
+    top: -8px;
+    right: 14px;
+    font-size: 6rem;
+    font-weight: 900;
+    color: var(--blue-light);
+    opacity: 0.08;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    transition: color 0.22s, opacity 0.22s;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-num-badge {
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.22s;
+  }
+  .news-card:hover .card-num-badge { background: var(--red-border); }
+
+  .card-source {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 0.3px;
+    transition: color 0.22s;
+  }
+
+  .card-date {
+    font-size: 0.72rem;
+    color: var(--gray-mid);
+    transition: color 0.22s;
+  }
+
+  .card-tag {
+    font-size: 0.65rem;
+    background: rgba(26,107,196,0.25);
+    color: var(--blue-light);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-weight: 500;
+    transition: background 0.22s, color 0.22s;
+  }
+
+  .card-title {
+    font-size: 1.0rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    color: var(--white);
+    transition: color 0.22s;
+  }
+
+  .card-body {
+    font-size: 0.83rem;
+    line-height: 1.75;
+    color: var(--gray-mid);
+    transition: color 0.22s;
+  }
+
+  .card-body .highlight {
+    color: var(--orange);
+    font-weight: 600;
+  }
+  .news-card:hover .card-body .highlight { color: var(--red-border); }
+
+  .card-divider {
+    height: 1px;
+    background: rgba(91,173,232,0.12);
+    margin: 14px 0;
+    transition: background 0.22s;
+  }
+  .news-card:hover .card-divider { background: rgba(231,76,60,0.2); }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-link-hint {
+    font-size: 0.72rem;
+    color: var(--blue-light);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.22s;
+  }
+  .card-link-hint svg { width: 12px; height: 12px; }
+
+  /* ── 경제 지표 테이블 카드 (기사 10) ── */
+  .stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.8rem;
+  }
+  .stats-table th {
+    text-align: left;
+    color: var(--blue-light);
+    font-weight: 600;
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba(91,173,232,0.2);
+  }
+  .stats-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    color: var(--gray-mid);
+    transition: color 0.22s;
+  }
+  .stats-table td:last-child {
+    color: var(--orange);
+    font-weight: 700;
+    transition: color 0.22s;
+  }
+  .news-card:hover .stats-table th { color: #c0392b; }
+  .news-card:hover .stats-table td { color: #555; }
+  .news-card:hover .stats-table td:last-child { color: var(--red-border); }
+
+  /* 와이드 카드 (전체 폭) */
+  .card-wide { grid-column: 1 / -1; }
+
+  /* ── 플로우 섹션 ── */
+  .flow-section {
+    margin-top: 48px;
+    background: var(--navy);
+    border-radius: 12px;
+    border: 1.5px solid rgba(91,173,232,0.15);
+    padding: 28px 32px;
+  }
+
+  .flow-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .flow-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    position: relative;
+  }
+
+  .flow-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 130px;
+    position: relative;
+  }
+
+  .flow-item:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -12px;
+    top: 28px;
+    font-size: 1.2rem;
+    color: var(--orange);
+    z-index: 1;
+  }
+
+  .flow-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 3px solid var(--navy-dark);
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .flow-date {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--blue-light);
+    margin-bottom: 4px;
+  }
+  .flow-desc {
+    font-size: 0.72rem;
+    color: var(--gray-mid);
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 4px;
+  }
+
+  /* ── 푸터 ── */
+  footer {
+    max-width: 1100px;
+    margin: 40px auto 0;
+    padding: 0 20px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: rgba(176,190,204,0.5);
+    line-height: 1.8;
+  }
+
+  /* ── 반응형 ── */
+  @media (max-width: 700px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    header { padding: 24px 20px 18px; }
+    .header-title-block h1 { font-size: 1.4rem; }
+    #live-clock { font-size: 1.2rem; }
+    .timeline-bar { padding: 12px 20px; }
+    main { padding: 0 12px; }
+    .flow-item:not(:last-child)::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 헤더 ── -->
+<header>
+  <div class="header-inner">
+    <div class="header-title-block">
+      <h1>🌏 이란 전쟁 <span>최신 뉴스</span> 인포그래픽</h1>
+      <p class="header-subtitle">해외 매체 10개 기사 · 번역 요약 | Al Jazeera · CBS News · CNBC · Euronews · Carnegie Endowment</p>
+    </div>
+    <div class="clock-block">
+      <div class="clock-label">현재 시각</div>
+      <div id="live-clock">--:--:--</div>
+      <div id="live-date">---- . -- . --</div>
+    </div>
+  </div>
+</header>
+
+<!-- ── 타임라인 바 ── -->
+<div class="timeline-bar">
+  <div class="timeline-bar-inner">
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>2.28</strong> 미·이스라엘 공습</span></div>
+    <div class="tl-arrow">→</div>
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>3.4</strong> 호르무즈 봉쇄</span></div>
+    <div class="tl-arrow">→</div>
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>4.7</strong> 조건부 휴전</span></div>
+    <div class="tl-arrow">→</div>
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>4.13</strong> 미 해군 봉쇄</span></div>
+    <div class="tl-arrow">→</div>
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>5.5</strong> 교전 재발·유가↑</span></div>
+    <div class="tl-arrow">→</div>
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>5.8</strong> 이란 역제안 전달</span></div>
+    <div class="tl-arrow">→</div>
+    <div class="tl-item"><div class="tl-dot"></div><span class="tl-text"><strong>5.11</strong> 트럼프 "수용 불가"</span></div>
+  </div>
+</div>
+
+<!-- ── 본문 ── -->
+<main>
+  <div class="section-label">최신 기사 10선 — 클릭하면 원문으로 이동</div>
+
+  <div class="cards-grid">
+
+    <!-- 기사 1 -->
+    <a class="news-card" href="https://www.aljazeera.com/news/liveblog/2026/5/11/iran-war-live-trump-slams-tehrans-reply-israel-kills-2-medics-in-lebanon" target="_blank" rel="noopener">
+      <div class="accent-bar"></div>
+      <div class="card-content">
+        <div class="card-number">1</div>
+        <div class="card-meta">
+          <div class="card-num-badge">1</div>
+          <span class="card-source">Al Jazeera</span>
+          <span class="card-date">2026. 05. 11</span>
+          <span class="card-tag">최신</span>
+        </div>
+        <div class="card-title">트럼프 "이란 역제안, 완전히 수용 불가"<br>이스라엘, 레바논서 의료진 2명 사살</div>
+        <div class="card-body">
+          트럼프 대통령이 이란의 평화 역제안을 공개 거부했다. 이란 국영 언론은 미국 제안이 <span class="highlight">"트럼프의 탐욕에 대한 항복"</span>을 요구한다고 맞받았다. 이스라엘은 레바논 군사 작전을 재개해 의료진 2명을 포함한 민간인을 사살했으며, 이란 군부는 <span class="highlight">"즉각 전투 재개 준비 완료"</span>를 선언했다.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Al Jazeera)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 2 -->
+    <a class="news-card" href="https://www.aljazeera.com/news/2026/5/10/iran-sends-response-to-us-proposal-to-end-war-via-mediator-pakistan" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#f57c1f"></div>
+      <div class="card-content">
+        <div class="card-number">2</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#f57c1f">2</div>
+          <span class="card-source">Al Jazeera</span>
+          <span class="card-date">2026. 05. 10</span>
+          <span class="card-tag">외교</span>
+        </div>
+        <div class="card-title">이란, 파키스탄 통해 미국에 공식 역제안 전달</div>
+        <div class="card-body">
+          이란이 파키스탄을 중재국으로 내세워 미국의 전쟁 종료 제안에 대한 응답을 공식 전달했다. 이란의 4대 조건: <span class="highlight">① 전 전선 전쟁 종료</span> <span class="highlight">② 유엔 재공격 방지 보장</span> <span class="highlight">③ 제재 해제·자산 반환</span> <span class="highlight">④ 호르무즈 새 관리 체계</span>. 트럼프는 "이란은 47년간 게임만 해왔다"며 즉각 거부했다.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Al Jazeera)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 3 -->
+    <a class="news-card" href="https://www.aljazeera.com/news/2026/5/10/why-is-iran-taking-time-to-respond-to-the-us-proposal-to-end-the-war" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#27ae60"></div>
+      <div class="card-content">
+        <div class="card-number">3</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#27ae60">3</div>
+          <span class="card-source">Al Jazeera</span>
+          <span class="card-date">2026. 05. 10</span>
+          <span class="card-tag">분석</span>
+        </div>
+        <div class="card-title">이란이 미국 제안에 응답을 늦춘 3가지 이유</div>
+        <div class="card-body">
+          <span class="highlight">① 기술적 복잡성</span> — 방대한 기술 문서의 조항별 세밀 검토 필요.<br>
+          <span class="highlight">② 내부 승인 절차</span> — 최고지도자 하메네이 후임의 최종 승인이 필수.<br>
+          <span class="highlight">③ 협상력 과시</span> — "통제권을 쥐고 있다"는 인상을 미국에 심으려 한 것으로 전문가 분석. 루비오 국무장관은 "이란이 호르무즈를 통제하도록 허용하지 않겠다"고 선언.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Al Jazeera)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 4 -->
+    <a class="news-card" href="https://www.aljazeera.com/news/2026/5/8/what-we-know-about-irans-response-to-the-latest-us-ceasefire-proposal" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#8e44ad"></div>
+      <div class="card-content">
+        <div class="card-number">4</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#8e44ad">4</div>
+          <span class="card-source">Al Jazeera</span>
+          <span class="card-date">2026. 05. 08</span>
+          <span class="card-tag">협상</span>
+        </div>
+        <div class="card-title">미국의 14개항 휴전 제안 전문 공개</div>
+        <div class="card-body">
+          <span class="highlight">미국 요구:</span> 12년 이상 우라늄 농축 동결 + 60% 농축 우라늄 <strong>440kg</strong> 즉시 인도 + 핵무기 개발 포기.<br>
+          <span class="highlight">미국 보상:</span> 단계적 제재 해제, 동결 자산 반환, 30일 내 해상 봉쇄 해제.<br>
+          이란 의회 대변인은 "미국의 소원 목록에 불과하다"고 일축. 같은 날 호르무즈에서 양측 함정 간 소규모 교전 발생.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Al Jazeera)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 5 -->
+    <a class="news-card" href="https://www.aljazeera.com/news/2026/5/6/has-the-us-accepted-irans-demand-to-settle-hormuz-first-nuclear-later" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#e74c3c"></div>
+      <div class="card-content">
+        <div class="card-number">5</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#e74c3c">5</div>
+          <span class="card-source">Al Jazeera</span>
+          <span class="card-date">2026. 05. 06</span>
+          <span class="card-tag">전략</span>
+        </div>
+        <div class="card-title">미국, 이란의 '호르무즈 먼저·핵은 나중' 전략 사실상 수용?</div>
+        <div class="card-body">
+          루비오 장관이 "군사 작전 종료" 및 <span class="highlight">MOU(양해각서) 체결 목표</span>를 발표하며 3월 초 "핵시설 즉각 해체" 강경 입장에서 후퇴했다. 그러나 이란이 요구하는 <span class="highlight">"호르무즈 통항료 징수 체계"</span>는 미국이 수용하기 어려운 조건이어서 최종 합의의 최대 걸림돌로 남아 있다.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Al Jazeera)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 6 -->
+    <a class="news-card" href="https://www.aljazeera.com/economy/2026/5/5/oil-prices-surge-as-violence-flares-in-strait-of-hormuz" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#f39c12"></div>
+      <div class="card-content">
+        <div class="card-number">6</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#f39c12">6</div>
+          <span class="card-source">Al Jazeera Economy</span>
+          <span class="card-date">2026. 05. 05</span>
+          <span class="card-tag">경제</span>
+        </div>
+        <div class="card-title">호르무즈 교전 재발… 브렌트유 하루 <span style="color:#f57c1f">6% 폭등</span></div>
+        <div class="card-body">
+          미·이란 해군 충돌 재발로 브렌트유가 배럴당 <span class="highlight">$114.44</span>까지 치솟았다 (전쟁 전 대비 +50%). 미군은 이란 소형 선박 6척 격침을 주장했으나 이란은 "허위"라 부인. UAE도 이란 드론·미사일 공격을 받았다고 발표. 현재 해협에 약 <span class="highlight">2,000척(선원 2만 명)</span>이 좌초돼 있으며, 전 세계 일일 원유 공급 <span class="highlight">1,450만 배럴 부족</span> 상태다.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Al Jazeera)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 7 -->
+    <a class="news-card" href="https://www.cbsnews.com/live-updates/iran-war-trump-strait-of-hormuz-israel-lebanon-ceasefire/" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#5bade8"></div>
+      <div class="card-content">
+        <div class="card-number">7</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#5bade8">7</div>
+          <span class="card-source">CBS News</span>
+          <span class="card-date">2026. 05. 04</span>
+          <span class="card-tag">군사</span>
+        </div>
+        <div class="card-title">미 해군 "프로젝트 프리덤" 가동 — 선박 에스코트 공식 개시</div>
+        <div class="card-body">
+          트럼프의 <span class="highlight">"프로젝트 프리덤"</span> 선언에 따라 미 해군이 호르무즈 남쪽에 "강화 보안 구역"을 설정하고 민간 선박 통과 안내를 시작했다. 이란 군부는 "미군 접근 시 즉각 공격"을 경고. 현재 중동에 병력 <span class="highlight">15,000명·항공기 100대 이상</span> 투입. 전쟁권한법 60일 기한 경과에 대해 슈머 원내대표는 <span class="highlight">"불법 전쟁"</span>이라 비판.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (CBS News)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 8 -->
+    <a class="news-card" href="https://www.euronews.com/2026/04/08/iran-closes-strait-of-hormuz-in-response-to-israeli-strikes-on-lebanon-state-media-say" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#1a6bc4"></div>
+      <div class="card-content">
+        <div class="card-number">8</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#1a6bc4">8</div>
+          <span class="card-source">Euronews</span>
+          <span class="card-date">2026. 04. 08</span>
+          <span class="card-tag">교통</span>
+        </div>
+        <div class="card-title">이란, 호르무즈 해협 전면 봉쇄 선언 — 백악관 "완전히 수용 불가"</div>
+        <div class="card-body">
+          이스라엘의 레바논 헤즈볼라 <span class="highlight">100개 목표 동시 공습</span>에 대한 보복으로 이란이 호르무즈를 전면 폐쇄했다. 이란 IRGC는 <span class="highlight">"레바논 침공은 이란 침공"</span>이라 선언. 백악관은 "완전히 수용 불가"라며 즉각 재개 요구. 이 봉쇄가 이후 글로벌 에너지·식량 공급망 위기의 직접적 도화선이 됐다.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Euronews)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 9 -->
+    <a class="news-card" href="https://carnegieendowment.org/emissary/2026/05/iran-nuclear-program-progress-deal" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#27ae60"></div>
+      <div class="card-content">
+        <div class="card-number">9</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#27ae60">9</div>
+          <span class="card-source">Carnegie Endowment</span>
+          <span class="card-date">2026. 05. (월간)</span>
+          <span class="card-tag">핵문제</span>
+        </div>
+        <div class="card-title">"두 번의 전쟁 후에도 이란 핵 문제는 여전히 미해결"</div>
+        <div class="card-body">
+          두 차례 전쟁으로 이란 핵 시설 대부분이 파괴됐지만 근본 문제는 해결되지 않았다는 전문가 분석. 이란은 <span class="highlight">"농축 권리는 협상 불가"</span> 고수. IAEA 접근이 차단돼 핵 검증이 사실상 불가능. 전문가들은 이란이 호르무즈 봉쇄 능력으로 억지력을 확보했다고 판단할 경우, <span class="highlight">지하에서 은밀히 핵 프로그램 재건</span> 가능성을 최대 위험으로 꼽았다.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Carnegie Endowment)
+          </span>
+        </div>
+      </div>
+    </a>
+
+    <!-- 기사 10 — 와이드 카드 -->
+    <a class="news-card card-wide" href="https://en.wikipedia.org/wiki/Economic_impact_of_the_2026_Iran_war" target="_blank" rel="noopener">
+      <div class="accent-bar" style="background:#e74c3c"></div>
+      <div class="card-content">
+        <div class="card-number">10</div>
+        <div class="card-meta">
+          <div class="card-num-badge" style="background:#e74c3c">10</div>
+          <span class="card-source">CNBC / Wikipedia 종합</span>
+          <span class="card-date">2026. 04 ~ 05</span>
+          <span class="card-tag">경제 충격</span>
+        </div>
+        <div class="card-title">전쟁 경제 충격 총정리 — 유가 +50%, 호르무즈 통행 90% 감소</div>
+        <div style="display:grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;">
+          <div class="card-body">
+            2026년 2월 28일 전쟁 발발 이후 글로벌 경제 충격이 누적되고 있다. 미 해군은 4월 13일 이란 전 해안선 봉쇄를 선언, 이란 연계 선박 <span class="highlight">52척을 강제 회항</span>시켰다. 걸프 지역은 식량 수입의 <span class="highlight">70%가 중단</span>됐으며, 전문가들은 세계 GDP 성장률 전망을 <span class="highlight">0.4%p 하향</span> 조정했다.
+          </div>
+          <table class="stats-table" style="min-width:300px">
+            <thead>
+              <tr><th>지표</th><th>수치</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>브렌트유</td><td>$107~114 / 배럴 (+50%↑)</td></tr>
+              <tr><td>미국 휘발유</td><td>$4.52 / 갤런</td></tr>
+              <tr><td>호르무즈 통행량</td><td>90% 이상 감소</td></tr>
+              <tr><td>이란 원유 수익 손실</td><td>약 48억 달러</td></tr>
+              <tr><td>세계 GDP 전망</td><td>0.4%p 하향 조정</td></tr>
+              <tr><td>걸프 식량 수입 차질</td><td>70% 중단</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <span class="card-link-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            원문 보기 (Wikipedia)
+          </span>
+        </div>
+      </div>
+    </a>
+
+  </div><!-- /cards-grid -->
+
+  <!-- 흐름 섹션 -->
+  <div class="flow-section">
+    <div class="flow-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      전쟁 주요 흐름
+    </div>
+    <div class="flow-items">
+      <div class="flow-item">
+        <div class="flow-dot"></div>
+        <div class="flow-date">2026. 02. 28</div>
+        <div class="flow-desc">미·이스라엘 이란 공습<br>하메네이 사망</div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-dot"></div>
+        <div class="flow-date">2026. 03. 04</div>
+        <div class="flow-desc">이란 호르무즈<br>해협 봉쇄</div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-dot"></div>
+        <div class="flow-date">2026. 04. 07</div>
+        <div class="flow-desc">미·이란·이스라엘<br>조건부 휴전 선언</div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-dot"></div>
+        <div class="flow-date">2026. 04. 13</div>
+        <div class="flow-desc">미 해군<br>이란 전해안 봉쇄</div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-dot"></div>
+        <div class="flow-date">2026. 05. 04</div>
+        <div class="flow-desc">프로젝트 프리덤<br>선박 에스코트 개시</div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-dot"></div>
+        <div class="flow-date">2026. 05. 08</div>
+        <div class="flow-desc">이란, 파키스탄 통해<br>미국에 역제안 전달</div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-dot" style="background:#e74c3c"></div>
+        <div class="flow-date" style="color:#e74c3c">2026. 05. 11</div>
+        <div class="flow-desc">트럼프 "수용 불가"<br>협상 교착 ← <strong style="color:#e74c3c">현재</strong></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>본 인포그래픽은 해외 주요 매체(Al Jazeera, CBS News, Euronews, Carnegie Endowment) 기사를 번역·요약한 것입니다.</p>
+  <p>각 기사 상자를 클릭하면 원문 페이지로 이동합니다. | 데이터 기준: 2026년 5월 11일</p>
+</footer>
+
+<script>
+  // 실시간 시계
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('live-clock').textContent = hh + ' : ' + mm + ' : ' + ss;
+
+    const yyyy = now.getFullYear();
+    const mo   = String(now.getMonth() + 1).padStart(2, '0');
+    const dd   = String(now.getDate()).padStart(2, '0');
+    const days = ['일','월','화','수','목','금','토'];
+    const day  = days[now.getDay()];
+    document.getElementById('live-date').textContent = yyyy + ' . ' + mo + ' . ' + dd + '  (' + day + ')';
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

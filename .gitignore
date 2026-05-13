@@ -1,0 +1,84 @@
+# ── 환경변수 / API 키 / 비밀번호 ──────────────────────────
+.env
+*.env
+.env.*
+.env.local
+.env.*.local
+secrets.*
+credentials.*
+*_secret*
+*_password*
+*_api_key*
+gemini-api/.env
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+venv/
+.venv/
+env/
+.Python
+
+# ── Node.js ───────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+yarn-debug.log*
+.pnp.*
+.yarn/
+
+# ── 빌드 / 배포 결과물 ────────────────────────────────────
+dist/
+build/
+.next/
+.output/
+.vercel/
+
+# ── Playwright MCP 임시 파일 ──────────────────────────────
+.playwright-mcp/
+
+# ── 테스트 결과 스크린샷 (루트의 임시 png) ───────────────
+보고서생성기_전체.png
+template_loaded.png
+word_copy_toast.png
+gemini_ui.png
+final.png
+final_result.png
+*.tmp.png
+
+# ── 영수증 이미지 (개인정보) ──────────────────────────────
+**/images/
+
+# ── 윈도우 시스템 파일 ────────────────────────────────────
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+[Dd]esktop.ini
+
+# ── macOS ─────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── IDE / 에디터 ──────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Streamlit ─────────────────────────────────────────────
+.streamlit/credentials.toml
+
+# ── 압축 파일 ─────────────────────────────────────────────
+*.zip
+*.tar.gz
+
+# ── 로그 ──────────────────────────────────────────────────
+*.log
+logs/

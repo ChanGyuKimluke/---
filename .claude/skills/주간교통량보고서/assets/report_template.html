@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<title>주간 교통량 보고서 — {{주차표기}}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue:#1d4ed8; --blue2:#2563eb; --blue-lt:#dbeafe;
+    --green:#059669; --green-lt:#d1fae5;
+    --orange:#d97706; --orange-lt:#fef3c7;
+    --red:#dc2626; --red-lt:#fee2e2;
+    --gray:#64748b; --gray2:#94a3b8; --gray-lt:#f1f5f9;
+    --border:#e2e8f0; --text:#0f172a; --text2:#334155;
+  }
+  body { font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; font-size:10pt; color:var(--text); background:#fff; }
+
+  .page { width:210mm; min-height:297mm; padding:18mm 18mm 16mm; page-break-after:always; position:relative; background:#fff; overflow:hidden; }
+  .page:last-child { page-break-after:auto; }
+  @media print {
+    body { margin:0; }
+    .page { width:210mm; height:297mm; padding:18mm 18mm 16mm; page-break-after:always; overflow:hidden; }
+  }
+  @media screen { body { background:#cbd5e1; } .page { margin:12px auto; box-shadow:0 4px 24px rgba(0,0,0,.18); } }
+
+  .section-title { font-size:11pt; font-weight:700; color:var(--blue); border-left:4px solid var(--blue2); padding-left:8px; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:9pt; }
+  th { background:var(--blue2); color:#fff; font-weight:600; padding:6px 8px; text-align:center; font-size:8.5pt; }
+  td { padding:5px 8px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:nth-child(even) td { background:var(--gray-lt); }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .center { text-align:center; }
+
+  /* 표지 */
+  .cover { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:265mm; }
+  .cover-top { width:100%; display:flex; align-items:center; justify-content:space-between; padding-bottom:16px; border-bottom:2px solid var(--blue2); margin-bottom:60px; }
+  .cover-logo { display:flex; align-items:center; gap:12px; }
+  .cover-logo-icon { width:48px; height:48px; background:var(--blue2); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; color:#fff; }
+  .cover-logo-text { font-size:13pt; font-weight:800; color:var(--blue); }
+  .cover-logo-sub  { font-size:9pt; color:var(--gray); margin-top:2px; }
+  .cover-date-badge { background:var(--blue-lt); color:var(--blue); border:1px solid var(--blue2); border-radius:20px; padding:4px 14px; font-size:9pt; font-weight:600; }
+  .cover-main { text-align:center; margin-bottom:50px; }
+  .cover-eyebrow { font-size:10pt; color:var(--gray); font-weight:500; letter-spacing:.1em; margin-bottom:14px; }
+  .cover-h1 { font-size:30pt; font-weight:800; color:var(--text); line-height:1.2; margin-bottom:10px; }
+  .cover-h1 span { color:var(--blue2); }
+  .cover-period { font-size:14pt; color:var(--blue); font-weight:700; background:var(--blue-lt); display:inline-block; padding:6px 22px; border-radius:30px; margin-top:12px; }
+  .cover-kpi-row { display:flex; gap:16px; justify-content:center; margin-bottom:50px; }
+  .cover-kpi { text-align:center; padding:14px 20px; border:1px solid var(--border); border-radius:10px; min-width:90px; }
+  .cover-kpi-val { font-size:16pt; font-weight:800; }
+  .cover-kpi-lbl { font-size:8pt; color:var(--gray); margin-top:3px; }
+  .cover-kpi.blue   .cover-kpi-val { color:var(--blue2); }
+  .cover-kpi.green  .cover-kpi-val { color:var(--green); }
+  .cover-kpi.orange .cover-kpi-val { color:var(--orange); }
+  .cover-kpi.red    .cover-kpi-val { color:var(--red); }
+  .cover-footer { width:100%; border-top:1px solid var(--border); padding-top:16px; display:flex; justify-content:space-between; font-size:9pt; color:var(--gray); }
+
+  /* 페이지 헤더 */
+  .page-header { display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; border-bottom:2px solid var(--blue2); margin-bottom:18px; }
+  .page-header-title { font-size:14pt; font-weight:800; color:var(--blue); }
+  .page-header-sub   { font-size:8.5pt; color:var(--gray); margin-top:2px; }
+  .page-num { font-size:8pt; color:var(--gray); background:var(--gray-lt); border-radius:20px; padding:3px 10px; }
+
+  /* KPI 카드 */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:18px; }
+  .kpi-card { border:1px solid var(--border); border-radius:10px; padding:12px 14px; position:relative; overflow:hidden; }
+  .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:10px 10px 0 0; }
+  .kpi-card.blue::before   { background:var(--blue2); }
+  .kpi-card.green::before  { background:var(--green); }
+  .kpi-card.orange::before { background:var(--orange); }
+  .kpi-card.red::before    { background:var(--red); }
+  .kpi-lbl { font-size:7.5pt; color:var(--gray); font-weight:600; letter-spacing:.04em; margin-bottom:5px; }
+  .kpi-val { font-size:17pt; font-weight:800; line-height:1; margin-bottom:3px; }
+  .kpi-sub { font-size:7.5pt; color:var(--gray); }
+  .kpi-card.blue   .kpi-val { color:var(--blue2); }
+  .kpi-card.green  .kpi-val { color:var(--green); }
+  .kpi-card.orange .kpi-val { color:var(--orange); }
+  .kpi-card.red    .kpi-val { color:var(--red); }
+
+  /* 가로 바 */
+  .bar-wrap  { display:flex; align-items:center; gap:6px; }
+  .bar-track { flex:1; height:10px; background:var(--gray-lt); border-radius:5px; overflow:hidden; }
+  .bar-fill  { height:100%; border-radius:5px; }
+
+  /* 뱃지 */
+  .badge { display:inline-block; border-radius:4px; padding:2px 7px; font-size:7.5pt; font-weight:700; }
+  .badge-danger  { background:var(--red-lt);    color:var(--red); }
+  .badge-warn    { background:var(--orange-lt); color:var(--orange); }
+  .badge-ok      { background:var(--green-lt);  color:var(--green); }
+  .badge-info    { background:var(--blue-lt);   color:var(--blue); }
+  .badge-gray    { background:var(--gray-lt);   color:var(--gray); }
+
+  /* AI 인사이트 */
+  .insight-item  { display:flex; gap:10px; align-items:flex-start; background:var(--gray-lt); border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+  .insight-icon  { width:26px; height:26px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:#fff; }
+  .insight-icon.red    { background:var(--red); }
+  .insight-icon.orange { background:var(--orange); }
+  .insight-icon.blue   { background:var(--blue2); }
+  .insight-icon.green  { background:var(--green); }
+  .insight-title { font-size:9.5pt; font-weight:700; margin-bottom:3px; }
+  .insight-desc  { font-size:8.5pt; color:var(--text2); line-height:1.5; }
+
+  /* 개선 제언 */
+  .action-item { display:flex; gap:8px; align-items:flex-start; padding:9px 12px; border-left:3px solid; margin-bottom:8px; border-radius:0 6px 6px 0; background:#fafafa; }
+  .action-item.high { border-color:var(--red); }
+  .action-item.mid  { border-color:var(--orange); }
+  .action-item.low  { border-color:var(--green); }
+  .action-priority  { font-size:7pt; font-weight:700; padding:2px 5px; border-radius:3px; flex-shrink:0; margin-top:2px; }
+  .high .action-priority { background:var(--red-lt);    color:var(--red); }
+  .mid  .action-priority { background:var(--orange-lt); color:var(--orange); }
+  .low  .action-priority { background:var(--green-lt);  color:var(--green); }
+  .action-text { font-size:9pt; line-height:1.5; }
+
+  .divider { height:1px; background:var(--border); margin:14px 0; }
+  .page-footer { position:absolute; bottom:12mm; left:18mm; right:18mm; border-top:1px solid var(--border); padding-top:7px; display:flex; justify-content:space-between; font-size:7.5pt; color:var(--gray2); }
+  .note-box { border-radius:8px; padding:9px 13px; margin:10px 0; font-size:8.5pt; }
+  .note-box.blue  { background:var(--blue-lt);  color:var(--blue); }
+  .note-box.gray  { background:var(--gray-lt);  color:var(--text2); }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: 표지 -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-top">
+      <div class="cover-logo">
+        <div class="cover-logo-icon">🛣</div>
+        <div>
+          <div class="cover-logo-text">한국도로공사</div>
+          <div class="cover-logo-sub">Korea Expressway Corporation</div>
+        </div>
+      </div>
+      <div class="cover-date-badge">{{주차표기}}</div>
+    </div>
+    <div class="cover-main">
+      <div class="cover-eyebrow">WEEKLY TRAFFIC ANALYSIS REPORT</div>
+      <div class="cover-h1">주간 <span>교통량</span> 분석<br>보고서</div>
+      <div class="cover-period">{{시작일}} ~ {{종료일}}&nbsp;&nbsp;|&nbsp;&nbsp;{{분석일수}}일간</div>
+    </div>
+    <div class="cover-kpi-row">
+      <div class="cover-kpi blue">
+        <div class="cover-kpi-val">{{총교통량_만}}</div>
+        <div class="cover-kpi-lbl">총 교통량(대)</div>
+      </div>
+      <div class="cover-kpi green">
+        <div class="cover-kpi-val">{{평균속도}}</div>
+        <div class="cover-kpi-lbl">평균속도(km/h)</div>
+      </div>
+      <div class="cover-kpi orange">
+        <div class="cover-kpi-val">{{정체건수}}</div>
+        <div class="cover-kpi-lbl">정체 구간(건)</div>
+      </div>
+      <div class="cover-kpi red">
+        <div class="cover-kpi-val">{{급증건수}}</div>
+        <div class="cover-kpi-lbl">급증 경보(건)</div>
+      </div>
+    </div>
+    <div class="cover-footer">
+      <div>작성 부서 : {{작성부서}}</div>
+      <div>대상 노선 : {{노선목록}}</div>
+      <div>작성일 : {{작성일}}</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: 종합 현황 -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">종합 현황</div>
+      <div class="page-header-sub">{{시작일}} ~ {{종료일}} · {{노선수}}개 노선 · 24시간 · {{차종수}}개 차종</div>
+    </div>
+    <div class="page-num">2 / 5</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-card blue">
+      <div class="kpi-lbl">총 교통량</div>
+      <div class="kpi-val">{{총교통량_천단위}}</div>
+      <div class="kpi-sub">대 ({{분석일수}}일 합산)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-lbl">평균 속도</div>
+      <div class="kpi-val">{{평균속도}}</div>
+      <div class="kpi-sub">km/h · 전 노선 평균</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-lbl">정체 구간</div>
+      <div class="kpi-val">{{정체건수}}</div>
+      <div class="kpi-sub">건 (평균속도 &lt; 60km/h)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-lbl">급증 경보</div>
+      <div class="kpi-val">{{급증건수}}</div>
+      <div class="kpi-sub">건 (평균 교통량 × 1.5 초과)</div>
+    </div>
+  </div>
+  <div class="section-title">노선별 교통량 현황</div>
+  <table>
+    <thead><tr><th style="width:22%">노선</th><th style="width:38%">교통량 비율</th><th style="width:16%">교통량(대)</th><th style="width:12%">구성비</th><th style="width:12%">평균속도</th></tr></thead>
+    <tbody>{{노선별_행}}</tbody>
+  </table>
+  <div class="divider"></div>
+  <div class="section-title">주요 지표 판정</div>
+  <table>
+    <thead><tr><th>구분</th><th>기준</th><th>이번 주 결과</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr><td>평균 속도</td><td class="center">60 km/h 이상 = 정상</td><td class="center">{{평균속도}} km/h</td><td class="center"><span class="badge badge-ok">정상</span></td></tr>
+      <tr><td>정체 구간 수</td><td class="center">평균속도 60 km/h 미만</td><td class="center">{{정체건수}}건</td><td class="center"><span class="badge badge-warn">주의</span></td></tr>
+      <tr><td>급증 경보</td><td class="center">시간대 평균 × 1.5 초과</td><td class="center">{{급증건수}}건</td><td class="center"><span class="badge badge-danger">위험</span></td></tr>
+      <tr><td>혼잡 노선</td><td class="center">평균속도 82 km/h 미만</td><td class="center">{{혼잡노선목록}}</td><td class="center"><span class="badge badge-warn">주의</span></td></tr>
+    </tbody>
+  </table>
+  <div class="page-footer">
+    <span>한국도로공사 · {{작성부서}}</span><span>{{주차표기}} 주간 교통량 보고서</span><span>2 / 5</span>
+  </div>
+</div>
+
+<!-- PAGE 3: 시간대·요일 분석 -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">시간대 · 요일별 분석</div>
+      <div class="page-header-sub">피크 시간대 및 요일 패턴 분석</div>
+    </div>
+    <div class="page-num">3 / 5</div>
+  </div>
+  <div class="section-title">시간대별 평균 교통량 (상위 7개 시간대)</div>
+  <table>
+    <thead><tr><th style="width:10%">시간대</th><th style="width:44%">교통량 (시각화)</th><th style="width:16%">평균 교통량</th><th style="width:16%">평균 속도</th><th style="width:14%">판정</th></tr></thead>
+    <tbody>{{시간대별_행}}</tbody>
+  </table>
+  <div class="note-box blue">{{퇴근피크_요약문}}</div>
+  <div class="divider"></div>
+  <div class="section-title">요일별 교통량 분포</div>
+  <table>
+    <thead><tr><th style="width:10%">요일</th><th style="width:48%">교통량 (시각화)</th><th style="width:20%">교통량(대)</th><th style="width:12%">비중</th><th style="width:10%">비고</th></tr></thead>
+    <tbody>{{요일별_행}}</tbody>
+  </table>
+  <div class="note-box gray">{{요일패턴_요약문}}</div>
+  <div class="page-footer">
+    <span>한국도로공사 · {{작성부서}}</span><span>{{주차표기}} 주간 교통량 보고서</span><span>3 / 5</span>
+  </div>
+</div>
+
+<!-- PAGE 4: 차종·정체·급증 분석 -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">차종별 분포 · 정체·급증 분석</div>
+      <div class="page-header-sub">차종 구성 현황 및 정체·급증 구간 Top 5</div>
+    </div>
+    <div class="page-num">4 / 5</div>
+  </div>
+  <div class="section-title">차종별 교통량 현황</div>
+  <table>
+    <thead><tr><th style="width:18%">차종</th><th style="width:44%">비율 시각화</th><th style="width:20%">교통량(대)</th><th style="width:18%">구성비</th></tr></thead>
+    <tbody>{{차종별_행}}</tbody>
+  </table>
+  <div class="note-box blue">{{차종_요약문}}</div>
+  <div class="divider"></div>
+  <div class="section-title">정체 구간 Top 5 (평균속도 최저 기준)</div>
+  <table>
+    <thead><tr><th style="width:8%">순위</th><th style="width:28%">노선</th><th style="width:12%">시간대</th><th style="width:20%">교통량(대)</th><th style="width:18%">평균속도</th><th style="width:14%">판정</th></tr></thead>
+    <tbody>{{정체top5_행}}</tbody>
+  </table>
+  <div class="divider"></div>
+  <div class="section-title">급증 경보 Top 5 (교통량 기준)</div>
+  <table>
+    <thead><tr><th style="width:8%">순위</th><th style="width:26%">노선</th><th style="width:12%">시간대</th><th style="width:14%">차종</th><th style="width:20%">교통량(대)</th><th style="width:20%">기준 대비</th></tr></thead>
+    <tbody>{{급증top5_행}}</tbody>
+  </table>
+  <div class="page-footer">
+    <span>한국도로공사 · {{작성부서}}</span><span>{{주차표기}} 주간 교통량 보고서</span><span>4 / 5</span>
+  </div>
+</div>
+
+<!-- PAGE 5: AI 인사이트·개선 제언 -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">AI 인사이트 &amp; 개선 제언</div>
+      <div class="page-header-sub">데이터 기반 자동 도출 · 다음 주 모니터링 중점 사항</div>
+    </div>
+    <div class="page-num">5 / 5</div>
+  </div>
+  <div class="section-title">AI 자동 도출 주요 인사이트</div>
+  {{인사이트_아이템들}}
+  <div class="divider"></div>
+  <div class="section-title">다음 주 모니터링 중점 사항 &amp; 개선 제언</div>
+  {{액션아이템들}}
+  <div class="page-footer">
+    <span>한국도로공사 · {{작성부서}}</span><span>{{주차표기}} 주간 교통량 보고서</span><span>5 / 5</span>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<title>주간 교통량 보고서 — 2026년 4월 1주차</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:   #1d4ed8;
+    --blue2:  #2563eb;
+    --blue-lt:#dbeafe;
+    --green:  #059669;
+    --green-lt:#d1fae5;
+    --orange: #d97706;
+    --orange-lt:#fef3c7;
+    --red:    #dc2626;
+    --red-lt: #fee2e2;
+    --gray:   #64748b;
+    --gray2:  #94a3b8;
+    --gray-lt:#f1f5f9;
+    --border: #e2e8f0;
+    --text:   #0f172a;
+    --text2:  #334155;
+  }
+
+  body {
+    font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    font-size: 10pt;
+    color: var(--text);
+    background: #fff;
+  }
+
+  /* ── 페이지 ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 18mm 16mm;
+    page-break-after: always;
+    position: relative;
+    background: #fff;
+    overflow: hidden;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  @media print {
+    body { margin: 0; }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 18mm 18mm 16mm;
+      page-break-after: always;
+      overflow: hidden;
+    }
+  }
+
+  @media screen {
+    body { background: #cbd5e1; }
+    .page {
+      margin: 12px auto;
+      box-shadow: 0 4px 24px rgba(0,0,0,.18);
+    }
+  }
+
+  /* ── 공통 ── */
+  .section-title {
+    font-size: 11pt;
+    font-weight: 700;
+    color: var(--blue);
+    border-left: 4px solid var(--blue2);
+    padding-left: 8px;
+    margin-bottom: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+  th {
+    background: var(--blue2);
+    color: #fff;
+    font-weight: 600;
+    padding: 6px 8px;
+    text-align: center;
+    font-size: 8.5pt;
+  }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:nth-child(even) td { background: var(--gray-lt); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+
+  /* ── 페이지 1: 표지 ── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 265mm;
+  }
+  .cover-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--blue2);
+    margin-bottom: 60px;
+  }
+  .cover-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cover-logo-icon {
+    width: 48px; height: 48px;
+    background: var(--blue2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff;
+  }
+  .cover-logo-text { font-size: 13pt; font-weight: 800; color: var(--blue); }
+  .cover-logo-sub  { font-size: 9pt; color: var(--gray); margin-top: 2px; }
+  .cover-date-badge {
+    background: var(--blue-lt);
+    color: var(--blue);
+    border: 1px solid var(--blue2);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 9pt;
+    font-weight: 600;
+  }
+  .cover-main { text-align: center; margin-bottom: 50px; }
+  .cover-eyebrow {
+    font-size: 10pt; color: var(--gray); font-weight: 500;
+    letter-spacing: .1em; margin-bottom: 14px;
+  }
+  .cover-h1 {
+    font-size: 30pt; font-weight: 800; color: var(--text);
+    line-height: 1.2; margin-bottom: 10px;
+  }
+  .cover-h1 span { color: var(--blue2); }
+  .cover-period {
+    font-size: 14pt; color: var(--blue); font-weight: 700;
+    background: var(--blue-lt);
+    display: inline-block;
+    padding: 6px 22px; border-radius: 30px; margin-top: 12px;
+  }
+  .cover-kpi-row {
+    display: flex; gap: 16px; justify-content: center; margin-bottom: 50px;
+  }
+  .cover-kpi {
+    text-align: center; padding: 14px 20px;
+    border: 1px solid var(--border); border-radius: 10px;
+    min-width: 90px;
+  }
+  .cover-kpi-val { font-size: 16pt; font-weight: 800; }
+  .cover-kpi-lbl { font-size: 8pt; color: var(--gray); margin-top: 3px; }
+  .cover-kpi.blue  .cover-kpi-val { color: var(--blue2); }
+  .cover-kpi.green .cover-kpi-val { color: var(--green); }
+  .cover-kpi.orange .cover-kpi-val { color: var(--orange); }
+  .cover-kpi.red   .cover-kpi-val { color: var(--red); }
+  .cover-footer {
+    width: 100%;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    display: flex; justify-content: space-between;
+    font-size: 9pt; color: var(--gray);
+  }
+
+  /* ── 페이지 헤더 ── */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 2px solid var(--blue2);
+    margin-bottom: 18px;
+  }
+  .page-header-title { font-size: 14pt; font-weight: 800; color: var(--blue); }
+  .page-header-sub   { font-size: 8.5pt; color: var(--gray); margin-top: 2px; }
+  .page-num {
+    font-size: 8pt; color: var(--gray);
+    background: var(--gray-lt); border-radius: 20px;
+    padding: 3px 10px;
+  }
+
+  /* ── KPI 카드 ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 18px; }
+  .kpi-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:10px 10px 0 0;
+  }
+  .kpi-card.blue::before  { background: var(--blue2); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.orange::before{ background: var(--orange); }
+  .kpi-card.red::before   { background: var(--red); }
+  .kpi-lbl { font-size: 7.5pt; color: var(--gray); font-weight: 600; letter-spacing:.04em; margin-bottom:5px; }
+  .kpi-val { font-size: 17pt; font-weight: 800; line-height:1; margin-bottom:3px; }
+  .kpi-sub { font-size: 7.5pt; color: var(--gray); }
+  .kpi-card.blue  .kpi-val { color: var(--blue2); }
+  .kpi-card.green .kpi-val { color: var(--green); }
+  .kpi-card.orange .kpi-val{ color: var(--orange); }
+  .kpi-card.red   .kpi-val { color: var(--red); }
+
+  /* ── 가로 바 ── */
+  .bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .bar-track { flex:1; height:10px; background: var(--gray-lt); border-radius:5px; overflow:hidden; }
+  .bar-fill  { height:100%; border-radius:5px; }
+  .bar-pct   { font-size: 8pt; color: var(--gray); min-width: 34px; text-align:right; }
+
+  /* ── 뱃지 ── */
+  .badge {
+    display: inline-block; border-radius: 4px; padding: 2px 7px;
+    font-size: 7.5pt; font-weight: 700;
+  }
+  .badge-danger  { background: var(--red-lt);    color: var(--red); }
+  .badge-warn    { background: var(--orange-lt); color: var(--orange); }
+  .badge-ok      { background: var(--green-lt);  color: var(--green); }
+  .badge-info    { background: var(--blue-lt);   color: var(--blue); }
+
+  /* ── AI 인사이트 ── */
+  .insight-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--gray-lt); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .insight-icon {
+    width:26px; height:26px; border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 12px; font-weight:800; color:#fff;
+  }
+  .insight-icon.red    { background: var(--red); }
+  .insight-icon.orange { background: var(--orange); }
+  .insight-icon.blue   { background: var(--blue2); }
+  .insight-icon.green  { background: var(--green); }
+  .insight-title { font-size:9.5pt; font-weight:700; margin-bottom:3px; }
+  .insight-desc  { font-size:8.5pt; color: var(--text2); line-height:1.5; }
+
+  /* ── 개선 제언 ── */
+  .action-item {
+    display:flex; gap:8px; align-items:flex-start;
+    padding: 9px 12px; border-left: 3px solid;
+    margin-bottom: 8px; border-radius: 0 6px 6px 0;
+    background: #fafafa;
+  }
+  .action-item.high   { border-color: var(--red); }
+  .action-item.mid    { border-color: var(--orange); }
+  .action-item.low    { border-color: var(--green); }
+  .action-priority {
+    font-size: 7pt; font-weight:700; padding: 2px 5px; border-radius:3px; flex-shrink:0; margin-top:2px;
+  }
+  .high .action-priority { background:var(--red-lt); color:var(--red); }
+  .mid  .action-priority { background:var(--orange-lt); color:var(--orange); }
+  .low  .action-priority { background:var(--green-lt); color:var(--green); }
+  .action-text { font-size:9pt; line-height:1.5; }
+
+  /* ── 구분선 ── */
+  .divider { height:1px; background: var(--border); margin: 14px 0; }
+
+  /* ── 페이지 푸터 ── */
+  .page-footer {
+    position: absolute; bottom: 12mm; left: 18mm; right: 18mm;
+    border-top: 1px solid var(--border); padding-top: 7px;
+    display: flex; justify-content: space-between;
+    font-size: 7.5pt; color: var(--gray2);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE 1 · 표지                                        -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="cover">
+    <div class="cover-top">
+      <div class="cover-logo">
+        <div class="cover-logo-icon">🛣</div>
+        <div>
+          <div class="cover-logo-text">한국도로공사</div>
+          <div class="cover-logo-sub">Korea Expressway Corporation</div>
+        </div>
+      </div>
+      <div class="cover-date-badge">2026년 4월 1주차</div>
+    </div>
+
+    <div class="cover-main">
+      <div class="cover-eyebrow">WEEKLY TRAFFIC ANALYSIS REPORT</div>
+      <div class="cover-h1">주간 <span>교통량</span> 분석<br>보고서</div>
+      <div class="cover-period">2026.04.01(화) ~ 2026.04.07(월)&nbsp;&nbsp;|&nbsp;&nbsp;7일간</div>
+    </div>
+
+    <div class="cover-kpi-row">
+      <div class="cover-kpi blue">
+        <div class="cover-kpi-val">223.4만</div>
+        <div class="cover-kpi-lbl">총 교통량(대)</div>
+      </div>
+      <div class="cover-kpi green">
+        <div class="cover-kpi-val">86.0</div>
+        <div class="cover-kpi-lbl">평균속도(km/h)</div>
+      </div>
+      <div class="cover-kpi orange">
+        <div class="cover-kpi-val">348</div>
+        <div class="cover-kpi-lbl">정체 구간(건)</div>
+      </div>
+      <div class="cover-kpi red">
+        <div class="cover-kpi-val">630</div>
+        <div class="cover-kpi-lbl">급증 경보(건)</div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <div>작성 부서 : 교통관제센터</div>
+      <div>대상 노선 : 경부·영동·서해안·남해·중부 고속도로 (5개 노선)</div>
+      <div>작성일 : 2026.05.13</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE 2 · 종합 현황                                    -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">종합 현황</div>
+      <div class="page-header-sub">2026.04.01 ~ 2026.04.07 · 5개 노선 · 24시간 · 5개 차종</div>
+    </div>
+    <div class="page-num">2 / 5</div>
+  </div>
+
+  <!-- KPI 카드 4개 -->
+  <div class="kpi-row">
+    <div class="kpi-card blue">
+      <div class="kpi-lbl">총 교통량</div>
+      <div class="kpi-val">2,233,885</div>
+      <div class="kpi-sub">대 (7일 합산)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-lbl">평균 속도</div>
+      <div class="kpi-val">86.0</div>
+      <div class="kpi-sub">km/h · 전 노선 평균</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-lbl">정체 구간</div>
+      <div class="kpi-val">348</div>
+      <div class="kpi-sub">건 (평균속도 &lt; 60km/h)</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-lbl">급증 경보</div>
+      <div class="kpi-val">630</div>
+      <div class="kpi-sub">건 (평균 교통량 × 1.5 초과)</div>
+    </div>
+  </div>
+
+  <!-- 노선별 교통량 -->
+  <div class="section-title">노선별 교통량 현황</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">노선</th>
+        <th style="width:38%">교통량 비율</th>
+        <th style="width:16%">교통량(대)</th>
+        <th style="width:12%">구성비</th>
+        <th style="width:12%">평균속도</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>영동고속도로</strong></td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill" style="width:100%;background:#10b981"></div></div>
+            <span class="bar-pct">20.1%</span>
+          </div>
+        </td>
+        <td class="num">449,373</td>
+        <td class="center">20.1%</td>
+        <td class="center">80.2 km/h</td>
+      </tr>
+      <tr>
+        <td><strong>서해안고속도로</strong></td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill" style="width:99.8%;background:#f59e0b"></div></div>
+            <span class="bar-pct">20.1%</span>
+          </div>
+        </td>
+        <td class="num">448,312</td>
+        <td class="center">20.1%</td>
+        <td class="center">89.9 km/h</td>
+      </tr>
+      <tr>
+        <td><strong>중부고속도로</strong></td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill" style="width:99.6%;background:#ef4444"></div></div>
+            <span class="bar-pct">20.0%</span>
+          </div>
+        </td>
+        <td class="num">447,523</td>
+        <td class="center">20.0%</td>
+        <td class="center">89.9 km/h</td>
+      </tr>
+      <tr>
+        <td><strong>남해고속도로</strong></td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill" style="width:99.1%;background:#8b5cf6"></div></div>
+            <span class="bar-pct">19.9%</span>
+          </div>
+        </td>
+        <td class="num">445,473</td>
+        <td class="center">19.9%</td>
+        <td class="center">89.9 km/h</td>
+      </tr>
+      <tr>
+        <td><strong>경부고속도로</strong></td>
+        <td>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill" style="width:98.6%;background:#3b82f6"></div></div>
+            <span class="bar-pct">19.8%</span>
+          </div>
+        </td>
+        <td class="num">443,204</td>
+        <td class="center">19.8%</td>
+        <td class="center">79.9 km/h</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <!-- 분석 요약 -->
+  <div class="section-title">주요 지표 해석</div>
+  <table>
+    <thead>
+      <tr>
+        <th>구분</th><th>기준</th><th>이번 주 결과</th><th>판정</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>전체 교통량</td>
+        <td class="center">정보 없음 (기준 미설정)</td>
+        <td class="num">2,233,885대</td>
+        <td class="center"><span class="badge badge-info">기준값 없음</span></td>
+      </tr>
+      <tr>
+        <td>평균 속도</td>
+        <td class="center">60 km/h 이상 = 정상</td>
+        <td class="center">86.0 km/h</td>
+        <td class="center"><span class="badge badge-ok">정상</span></td>
+      </tr>
+      <tr>
+        <td>정체 구간 수</td>
+        <td class="center">평균속도 60 km/h 미만</td>
+        <td class="center">348건</td>
+        <td class="center"><span class="badge badge-warn">주의</span></td>
+      </tr>
+      <tr>
+        <td>급증 경보</td>
+        <td class="center">시간대 평균 × 1.5 초과</td>
+        <td class="center">630건</td>
+        <td class="center"><span class="badge badge-danger">위험</span></td>
+      </tr>
+      <tr>
+        <td>혼잡 노선</td>
+        <td class="center">평균속도 80 km/h 미만</td>
+        <td class="center">경부(79.9), 영동(80.2)</td>
+        <td class="center"><span class="badge badge-warn">주의</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>한국도로공사 · 교통관제센터</span>
+    <span>2026년 4월 1주차 주간 교통량 보고서</span>
+    <span>2 / 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE 3 · 시간대·요일 분석                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">시간대 · 요일별 분석</div>
+      <div class="page-header-sub">피크 시간대 및 요일 패턴 분석</div>
+    </div>
+    <div class="page-num">3 / 5</div>
+  </div>
+
+  <!-- 시간대별 -->
+  <div class="section-title">시간대별 평균 교통량 (피크 구간 중심)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:10%">시간대</th>
+        <th style="width:44%">교통량 (시각화)</th>
+        <th style="width:16%">평균 교통량</th>
+        <th style="width:16%">평균 속도</th>
+        <th style="width:14%">판정</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>17시</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:100%;background:#dc2626"></div></div></div></td>
+        <td class="num">1,045대</td>
+        <td class="center">74.8 km/h</td>
+        <td class="center"><span class="badge badge-danger">최대 피크</span></td>
+      </tr>
+      <tr>
+        <td class="center"><strong>19시</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.4%;background:#dc2626"></div></div></div></td>
+        <td class="num">1,039대</td>
+        <td class="center">73.9 km/h</td>
+        <td class="center"><span class="badge badge-danger">피크</span></td>
+      </tr>
+      <tr>
+        <td class="center"><strong>18시</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.2%;background:#dc2626"></div></div></div></td>
+        <td class="num">1,037대</td>
+        <td class="center">73.8 km/h</td>
+        <td class="center"><span class="badge badge-danger">피크</span></td>
+      </tr>
+      <tr>
+        <td class="center"><strong>08시</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:86.7%;background:#d97706"></div></div></div></td>
+        <td class="num">906대</td>
+        <td class="center">73.6 km/h</td>
+        <td class="center"><span class="badge badge-warn">주의</span></td>
+      </tr>
+      <tr>
+        <td class="center"><strong>09시</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:86.4%;background:#d97706"></div></div></div></td>
+        <td class="num">903대</td>
+        <td class="center">74.1 km/h</td>
+        <td class="center"><span class="badge badge-warn">주의</span></td>
+      </tr>
+      <tr>
+        <td class="center">16시</td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:78%;background:#3b82f6"></div></div></div></td>
+        <td class="num">~815대</td>
+        <td class="center">78.0 km/h</td>
+        <td class="center"><span class="badge badge-info">보통</span></td>
+      </tr>
+      <tr>
+        <td class="center">03시</td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:12%;background:#94a3b8"></div></div></div></td>
+        <td class="num">~125대</td>
+        <td class="center">98.0 km/h</td>
+        <td class="center"><span class="badge badge-ok">최저</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="background:var(--blue-lt);border-radius:8px;padding:9px 13px;margin:10px 0;font-size:8.5pt;color:var(--blue);">
+    <strong>퇴근 피크 분석:</strong> 17~19시 교통량이 새벽 대비 약 8.4배 높으며, 이 3개 시간대에 급증 경보의 <strong>약 42%</strong>가 집중됩니다.
+    출근 피크(08~09시) 대비 퇴근 피크(17~19시)가 약 <strong>15% 더 높습니다.</strong>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 요일별 -->
+  <div class="section-title">요일별 교통량 분포</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:10%">요일</th>
+        <th style="width:48%">교통량 (시각화)</th>
+        <th style="width:20%">교통량(대)</th>
+        <th style="width:12%">전체 비중</th>
+        <th style="width:10%">비고</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong>월</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:100%;background:#3b82f6"></div></div></div></td>
+        <td class="num">320,677</td>
+        <td class="center">14.4%</td>
+        <td class="center"><span class="badge badge-info">최대</span></td>
+      </tr>
+      <tr>
+        <td class="center"><strong>화</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.7%;background:#3b82f6"></div></div></div></td>
+        <td class="num">319,848</td>
+        <td class="center">14.3%</td>
+        <td class="center">—</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>수</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.5%;background:#3b82f6"></div></div></div></td>
+        <td class="num">319,123</td>
+        <td class="center">14.3%</td>
+        <td class="center">—</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>목</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.5%;background:#3b82f6"></div></div></div></td>
+        <td class="num">319,073</td>
+        <td class="center">14.3%</td>
+        <td class="center">—</td>
+      </tr>
+      <tr>
+        <td class="center"><strong>금</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.7%;background:#3b82f6"></div></div></div></td>
+        <td class="num">319,716</td>
+        <td class="center">14.3%</td>
+        <td class="center">—</td>
+      </tr>
+      <tr>
+        <td class="center" style="color:#8b5cf6"><strong>토</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:98.7%;background:#8b5cf6"></div></div></div></td>
+        <td class="num">316,597</td>
+        <td class="center">14.2%</td>
+        <td class="center"><span class="badge" style="background:#ede9fe;color:#7c3aed">최저</span></td>
+      </tr>
+      <tr>
+        <td class="center" style="color:#ef4444"><strong>일</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:99.4%;background:#ef4444"></div></div></div></td>
+        <td class="num">318,851</td>
+        <td class="center">14.3%</td>
+        <td class="center">—</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="background:var(--gray-lt);border-radius:8px;padding:9px 13px;margin-top:10px;font-size:8.5pt;color:var(--text2);">
+    <strong>요일 패턴:</strong> 요일별 교통량 편차가 <strong>최대 4,080대(1.3%)</strong>로 매우 균등합니다. 토요일이 소폭 낮으나
+    주말 감소 효과는 미미하며, 이는 화물·업무용 차량이 주 교통량의 상당 부분을 차지하기 때문으로 분석됩니다.
+  </div>
+
+  <div class="page-footer">
+    <span>한국도로공사 · 교통관제센터</span>
+    <span>2026년 4월 1주차 주간 교통량 보고서</span>
+    <span>3 / 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE 4 · 차종별·정체 분석                             -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">차종별 분포 · 정체·급증 분석</div>
+      <div class="page-header-sub">차종 구성 현황 및 정체 구간 Top 5</div>
+    </div>
+    <div class="page-num">4 / 5</div>
+  </div>
+
+  <!-- 차종별 -->
+  <div class="section-title">차종별 교통량 현황</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:18%">차종</th>
+        <th style="width:44%">비율 시각화</th>
+        <th style="width:20%">교통량(대)</th>
+        <th style="width:18%">구성비</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>승용차</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:100%;background:#2563eb"></div></div></div></td>
+        <td class="num">1,383,712</td>
+        <td class="center"><strong>61.9%</strong></td>
+      </tr>
+      <tr>
+        <td><strong>소형화물</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:21%;background:#10b981"></div></div></div></td>
+        <td class="num">291,414</td>
+        <td class="center">13.0%</td>
+      </tr>
+      <tr>
+        <td><strong>중형화물</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:16.1%;background:#f59e0b"></div></div></div></td>
+        <td class="num">223,072</td>
+        <td class="center">10.0%</td>
+      </tr>
+      <tr>
+        <td><strong>대형화물</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:14.6%;background:#8b5cf6"></div></div></div></td>
+        <td class="num">201,768</td>
+        <td class="center">9.0%</td>
+      </tr>
+      <tr>
+        <td><strong>버스</strong></td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:9.7%;background:#ef4444"></div></div></div></td>
+        <td class="num">133,919</td>
+        <td class="center">6.0%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="background:var(--blue-lt);border-radius:8px;padding:9px 13px;margin:10px 0;font-size:8.5pt;color:var(--blue);">
+    승용차 비중이 <strong>61.9%</strong>로 압도적이며, 화물차(소형+중형+대형) 합계는 <strong>32.0%</strong>입니다.
+    퇴근 피크(17~19시)의 급증 경보는 <strong>전량 승용차</strong>에서 발생 — 승용차 수요 분산 대책이 필요합니다.
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 정체 Top5 -->
+  <div class="section-title">정체 구간 Top 5 (평균속도 기준 최저)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:8%">순위</th>
+        <th style="width:28%">노선</th>
+        <th style="width:12%">시간대</th>
+        <th style="width:20%">교통량(대)</th>
+        <th style="width:18%">평균속도</th>
+        <th style="width:14%">판정</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><span class="badge badge-danger">1위</span></td>
+        <td><strong>경부고속도로</strong></td>
+        <td class="center">19시</td>
+        <td class="num">3,266</td>
+        <td class="center" style="color:var(--red);font-weight:700;">35 km/h</td>
+        <td class="center"><span class="badge badge-danger">극심정체</span></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge badge-warn">2위</span></td>
+        <td><strong>경부고속도로</strong></td>
+        <td class="center">17시</td>
+        <td class="num">414</td>
+        <td class="center" style="color:var(--red);font-weight:700;">35 km/h</td>
+        <td class="center"><span class="badge badge-danger">극심정체</span></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge badge-warn">3위</span></td>
+        <td><strong>경부고속도로</strong></td>
+        <td class="center">19시</td>
+        <td class="num">513</td>
+        <td class="center" style="color:var(--red);font-weight:700;">35 km/h</td>
+        <td class="center"><span class="badge badge-danger">극심정체</span></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge" style="background:var(--gray-lt);color:var(--gray);">4위</span></td>
+        <td><strong>영동고속도로</strong></td>
+        <td class="center">09시</td>
+        <td class="num">431</td>
+        <td class="center" style="color:var(--red);font-weight:700;">35 km/h</td>
+        <td class="center"><span class="badge badge-danger">극심정체</span></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge" style="background:var(--gray-lt);color:var(--gray);">5위</span></td>
+        <td><strong>경부고속도로</strong></td>
+        <td class="center">07시</td>
+        <td class="num">448</td>
+        <td class="center" style="color:var(--red);font-weight:700;">35 km/h</td>
+        <td class="center"><span class="badge badge-danger">극심정체</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <!-- 급증 경보 Top5 -->
+  <div class="section-title">급증 경보 Top 5 (교통량 기준)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:8%">순위</th>
+        <th style="width:26%">노선</th>
+        <th style="width:12%">시간대</th>
+        <th style="width:14%">차종</th>
+        <th style="width:20%">교통량(대)</th>
+        <th style="width:20%">기준 대비</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center"><span class="badge badge-danger">1위</span></td>
+        <td><strong>중부고속도로</strong></td>
+        <td class="center">17시</td>
+        <td class="center">승용차</td>
+        <td class="num">3,666</td>
+        <td class="center">기준(532) × <strong style="color:var(--red)">6.9배</strong></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge badge-danger">2위</span></td>
+        <td><strong>영동고속도로</strong></td>
+        <td class="center">17시</td>
+        <td class="center">승용차</td>
+        <td class="num">3,654</td>
+        <td class="center">기준(532) × <strong style="color:var(--red)">6.9배</strong></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge badge-danger">3위</span></td>
+        <td><strong>남해고속도로</strong></td>
+        <td class="center">17시</td>
+        <td class="center">승용차</td>
+        <td class="num">3,646</td>
+        <td class="center">기준(532) × <strong style="color:var(--red)">6.9배</strong></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge badge-warn">4위</span></td>
+        <td><strong>서해안고속도로</strong></td>
+        <td class="center">17시</td>
+        <td class="center">승용차</td>
+        <td class="num">3,642</td>
+        <td class="center">기준(532) × <strong style="color:var(--orange)">6.8배</strong></td>
+      </tr>
+      <tr>
+        <td class="center"><span class="badge badge-warn">5위</span></td>
+        <td><strong>서해안고속도로</strong></td>
+        <td class="center">17시</td>
+        <td class="center">승용차</td>
+        <td class="num">3,630</td>
+        <td class="center">기준(532) × <strong style="color:var(--orange)">6.8배</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>한국도로공사 · 교통관제센터</span>
+    <span>2026년 4월 1주차 주간 교통량 보고서</span>
+    <span>4 / 5</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE 5 · AI 인사이트 & 개선 제언                      -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-header-title">AI 인사이트 &amp; 개선 제언</div>
+      <div class="page-header-sub">데이터 기반 자동 도출 · 다음 주 모니터링 중점 사항</div>
+    </div>
+    <div class="page-num">5 / 5</div>
+  </div>
+
+  <div class="section-title">AI 자동 도출 주요 인사이트</div>
+
+  <div class="insight-item">
+    <div class="insight-icon red">!</div>
+    <div>
+      <div class="insight-title">[긴급] 경부고속도로 19시 극심 정체 — 즉시 대응 필요</div>
+      <div class="insight-desc">
+        경부고속도로 19시 구간에서 평균속도 <strong>35 km/h</strong>에 교통량 <strong>3,266대</strong>가 기록되었습니다.
+        이는 전체 정체 구간 중 교통량이 가장 많은 최악의 구간입니다.
+        정체 판정 기준(60 km/h)을 41.7% 하회하며, 이 구간에 집중적인 교통 분산 대책이 요구됩니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-icon red">!</div>
+    <div>
+      <div class="insight-title">[주의] 퇴근 피크(17~19시) 전 노선 동시 급증 — 승용차 집중</div>
+      <div class="insight-desc">
+        17~19시대에 전 노선에서 급증 경보가 동시에 발생하며, 발생 건의 <strong>100%가 승용차</strong> 차종에서 발원합니다.
+        교통량이 시간대 평균(532대) 대비 최대 <strong>6.9배</strong>까지 급등합니다.
+        출퇴근 시차제·원격근무 권고 등 수요 분산 정책 협의가 필요합니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-icon orange">▲</div>
+    <div>
+      <div class="insight-title">[경부·영동] 상시 혼잡 노선 — 평균속도 구조적 저하</div>
+      <div class="insight-desc">
+        경부(79.9 km/h)·영동(80.2 km/h) 2개 노선의 주간 평균속도가 나머지 3개 노선(89.9 km/h) 대비
+        약 <strong>10 km/h 낮습니다.</strong> 이는 단순 피크 시간대 문제가 아닌 구조적·상시적 혼잡 징후로,
+        장기적 차로 확장 또는 우회로 안내 시스템 강화가 필요합니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-icon blue">i</div>
+    <div>
+      <div class="insight-title">[정보] 요일별 교통량 균등 분포 — 주말 효과 미미</div>
+      <div class="insight-desc">
+        요일 간 교통량 편차가 최대 <strong>4,080대(1.3%)</strong>로 사실상 균등합니다.
+        토요일이 316,597대로 가장 적지만, 일반적인 기대와 달리 주말 교통량 감소 효과가 거의 없습니다.
+        이는 화물차·업무용 차량의 주말 통행이 많기 때문으로 분석됩니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-item">
+    <div class="insight-icon green">✓</div>
+    <div>
+      <div class="insight-title">[양호] 서해안·중부·남해 — 평균속도 양호, 피크 시간 집중 관리 필요</div>
+      <div class="insight-desc">
+        3개 노선의 주간 평균속도가 89.9 km/h로 양호하나, 17시에 각각 최대 3,666대(중부), 3,646대(남해),
+        3,642대(서해안)의 급증이 발생합니다. 평시 양호 노선도 피크 시간 집중 모니터링이 필수입니다.
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-title">다음 주 모니터링 중점 사항 &amp; 개선 제언</div>
+
+  <div class="action-item high">
+    <span class="action-priority">HIGH</span>
+    <div class="action-text">
+      <strong>경부고속도로 17~19시 집중 모니터링</strong> — 교통 관제요원 배치 강화 및 인근 우회 노선(중부·서해안) 안내 방송 운영 검토
+    </div>
+  </div>
+  <div class="action-item high">
+    <span class="action-priority">HIGH</span>
+    <div class="action-text">
+      <strong>퇴근 피크 급증 경보 임계값 재설정</strong> — 현행 평균×1.5 기준이 630건에 달해 실효성 저하 우려.
+      피크 시간대(17~19시) 별도 기준치 설정 검토 필요
+    </div>
+  </div>
+  <div class="action-item mid">
+    <span class="action-priority">MID</span>
+    <div class="action-text">
+      <strong>경부·영동 상시 혼잡 원인 분석</strong> — 구조적 속도 저하 원인 파악 (공사 구간, 합류 지점, IC 혼잡 등) 및
+      중장기 개선 계획 수립
+    </div>
+  </div>
+  <div class="action-item mid">
+    <span class="action-priority">MID</span>
+    <div class="action-text">
+      <strong>화물차 야간 분산 인센티브 검토</strong> — 심야 시간대 통행료 할인 등을 통해 주간 혼잡 구간 화물 부하 완화
+    </div>
+  </div>
+  <div class="action-item low">
+    <span class="action-priority">LOW</span>
+    <div class="action-text">
+      <strong>주말 교통 패턴 정밀 조사</strong> — 기대 대비 주말 감소 효과 미미. 업무·화물 차종 주말 통행 실태 분석 및
+      캠페인 효과 검증
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>한국도로공사 · 교통관제센터</span>
+    <span>2026년 4월 1주차 주간 교통량 보고서</span>
+    <span>5 / 5</span>
+  </div>
+</div>
+
+</body>
+</html>

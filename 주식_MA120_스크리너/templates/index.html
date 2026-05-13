@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MA120 주식 스크리너</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet"/>
+<style>
+:root{
+  --up:#e53935;--down:#1565c0;--neutral:#6b7280;
+  --bg:#f0f2f7;--card:#fff;--border:#e2e8f0;
+  --accent:#2563eb;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);font-family:'Noto Sans KR',sans-serif;margin:0}
+
+/* ── HERO ─────────────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:1.6rem 0 1.4rem}
+.hero h1{font-size:1.55rem;font-weight:700;margin:0 0 .3rem}
+.hero p{margin:0;font-size:.88rem;opacity:.82}
+
+/* ── CARDS ─────────────────────────────────────────────── */
+.stat-card{background:var(--card);border-radius:10px;padding:.9rem 1.1rem;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);text-align:center}
+.stat-card .num{font-size:1.65rem;font-weight:700;line-height:1.1}
+.stat-card .lbl{font-size:.73rem;color:#9ca3af;margin-top:.15rem}
+
+/* ── PROGRESS ─────────────────────────────────────────── */
+#prog-section{display:none}
+.progress{height:12px;border-radius:6px}
+.phase-text{font-size:.82rem;color:#4b5563;margin-top:.35rem}
+
+/* ── DISTRIBUTION ──────────────────────────────────────── */
+#dist-section{display:none}
+.dist-grid{display:grid;grid-template-rows:repeat(6,1fr);gap:4px}
+.dist-row{display:flex;align-items:center;gap:8px;cursor:pointer;
+  border-radius:6px;padding:3px 6px;transition:.15s}
+.dist-row:hover{background:#f1f5f9}
+.dist-row.active{background:#eff6ff;outline:2px solid var(--accent)}
+.dist-lbl{width:70px;font-size:.75rem;font-weight:600;text-align:right;white-space:nowrap}
+.dist-bar-wrap{flex:1;background:#e5e7eb;border-radius:3px;height:14px;overflow:hidden}
+.dist-bar{height:100%;border-radius:3px;transition:width .5s}
+.dist-count{width:36px;font-size:.72rem;color:#6b7280;text-align:left}
+
+/* ── FILTER BAR ─────────────────────────────────────────── */
+.filter-section{background:var(--card);border-radius:10px;padding:.9rem 1.2rem;
+  box-shadow:0 1px 4px rgba(0,0,0,.07);margin-bottom:1rem}
+.filter-section label{font-size:.8rem;color:#6b7280;display:block;margin-bottom:.3rem}
+.btn-filter{font-size:.78rem;padding:.25rem .65rem;border-radius:5px;transition:.12s;border:1.5px solid}
+.btn-filter.active{font-weight:700}
+.range-slider-wrap{padding:.1rem .3rem}
+#range-slider{width:100%;accent-color:var(--accent)}
+#range-label{font-size:.85rem;font-weight:700;color:var(--accent)}
+
+/* ── TABLE ─────────────────────────────────────────────── */
+.results-card{background:var(--card);border-radius:10px;
+  box-shadow:0 1px 4px rgba(0,0,0,.07);overflow:hidden}
+#res-table thead{background:#1e293b;color:#fff}
+#res-table thead th{font-size:.8rem;font-weight:500}
+#res-table tbody tr{cursor:pointer;transition:.1s}
+#res-table tbody tr:hover{background:#f0f7ff!important}
+
+.dev-badge{display:inline-block;padding:.15rem .45rem;border-radius:4px;
+  font-size:.82rem;font-weight:700;min-width:60px;text-align:center}
+.dev-up  {background:#fee2e2;color:#dc2626}
+.dev-down{background:#dbeafe;color:#1d4ed8}
+
+.mini-bar-wrap{width:80px;display:inline-block;vertical-align:middle}
+.mini-bar-bg{width:100%;background:#e5e7eb;border-radius:3px;height:6px}
+.mini-bar-fill{height:6px;border-radius:3px}
+.mini-bar-up  {background:#e53935}
+.mini-bar-down{background:#1565c0}
+
+.badge-kospi {background:#1d4ed8;color:#fff;font-size:.7rem;padding:.15rem .4rem;border-radius:3px}
+.badge-kosdaq{background:#7c3aed;color:#fff;font-size:.7rem;padding:.15rem .4rem;border-radius:3px}
+
+/* ── CHART MODAL ─────────────────────────────────────────── */
+#chartModal .modal-dialog{max-width:960px}
+#chartModal .modal-content{border:none;border-radius:12px;overflow:hidden;background:#131722}
+#chartModal .modal-header{background:#1e2130;border:none;padding:.8rem 1.2rem}
+#chartModal .modal-title{color:#e2e8f0;font-size:1rem;font-weight:600}
+#chartModal .btn-close{filter:invert(1)}
+#chart-container{width:100%;height:440px;position:relative}
+#vol-container{width:100%;height:80px;background:#131722}
+.chart-stat-bar{background:#1e2130;padding:.6rem 1.2rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center}
+.c-stat{display:flex;flex-direction:column;align-items:center}
+.c-stat .cv{font-size:1rem;font-weight:700;color:#e2e8f0}
+.c-stat .cl{font-size:.7rem;color:#6b7280}
+.c-stat.dev-up-s  .cv{color:#f87171}
+.c-stat.dev-down-s .cv{color:#60a5fa}
+#chart-loading{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;background:#131722;z-index:10;color:#94a3b8;font-size:.9rem}
+
+/* ── MISC ─────────────────────────────────────────────── */
+#start-wrap{display:block}
+#results-section{display:none}
+.naver-link{color:inherit;text-decoration:none}
+.naver-link:hover{text-decoration:underline}
+
+@media(max-width:576px){
+  .stat-card .num{font-size:1.2rem}
+  .mini-bar-wrap{display:none}
+  .chart-stat-bar{gap:.8rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <h1>한국 주식 MA120 스크리너</h1>
+    <p>120일 이동평균선 ±10% 이내 종목 탐색 &nbsp;|&nbsp; 기준일: <strong>2026년 5월 11일</strong>
+       &nbsp;|&nbsp; KOSPI + KOSDAQ 전체</p>
+  </div>
+</div>
+
+<div class="container py-3" id="app">
+
+  <!-- ── 시작 버튼 ── -->
+  <div id="start-wrap" class="text-center py-5">
+    <p class="text-muted mb-3">전체 종목의 120일 이동평균을 계산해 조건에 맞는 종목을 찾습니다.</p>
+    <button class="btn btn-primary px-5 py-2 fw-bold fs-5" onclick="startScan()">스캔 시작</button>
+    <div class="mt-2 text-muted" style="font-size:.8rem">약 5~10분 소요 (진행 중에도 결과가 실시간으로 쌓입니다)</div>
+  </div>
+
+  <!-- ── 진행 표시 ── -->
+  <div id="prog-section">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="fw-semibold" style="font-size:.9rem">스캔 진행 중...</span>
+          <span id="pct-text" class="text-primary fw-bold">0%</span>
+        </div>
+        <div class="progress"><div id="prog-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%"></div></div>
+        <div id="phase-text" class="phase-text">초기화 중...</div>
+        <div id="live-count" class="phase-text text-success fw-semibold mt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 완료 후 상단 통계 ── -->
+  <div id="results-section">
+
+    <div class="row g-3 mb-3" id="stat-row">
+      <div class="col-6 col-md-2">
+        <div class="stat-card">
+          <div class="num text-primary" id="s-total">0</div>
+          <div class="lbl">조건 충족</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="stat-card">
+          <div class="num" style="color:var(--up)" id="s-above">0</div>
+          <div class="lbl">MA120 상회</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="stat-card">
+          <div class="num" style="color:var(--down)" id="s-below">0</div>
+          <div class="lbl">MA120 하회</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="stat-card">
+          <div class="num text-success" id="s-near2">0</div>
+          <div class="lbl">±2% 이내</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="stat-card">
+          <div class="num" style="color:#0891b2" id="s-kospi">0</div>
+          <div class="lbl">KOSPI</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="stat-card">
+          <div class="num" style="color:#7c3aed" id="s-kosdaq">0</div>
+          <div class="lbl">KOSDAQ</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 분포 히스토그램 ── -->
+    <div id="dist-section" class="row g-3 mb-3">
+      <div class="col-12 col-md-5">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="fw-semibold mb-2" style="font-size:.88rem">이탈률 분포 <small class="text-muted">(클릭해서 필터)</small></div>
+            <div class="dist-grid" id="dist-bars">
+              <!-- JS로 생성 -->
+            </div>
+            <div class="mt-2 text-center">
+              <button class="btn btn-sm btn-outline-secondary" onclick="clearDistFilter()">필터 해제</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── % 범위 슬라이더 ── -->
+      <div class="col-12 col-md-7">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="fw-semibold mb-3" style="font-size:.88rem">% 범위 직접 설정</div>
+
+            <div class="mb-3">
+              <label class="form-label text-muted" style="font-size:.8rem">이탈률 최대 범위 (절댓값)</label>
+              <div class="d-flex align-items-center gap-3">
+                <div class="range-slider-wrap flex-grow-1">
+                  <input type="range" id="range-slider" min="0" max="10" step="0.5" value="10"
+                         oninput="onSliderChange(this.value)">
+                </div>
+                <span id="range-label">±10.0%</span>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label text-muted" style="font-size:.8rem">시장 필터</label>
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn-filter active" style="color:#1d4ed8;border-color:#1d4ed8"
+                        id="mf-ALL"    onclick="setMarket('ALL',this)">전체</button>
+                <button class="btn-filter" style="color:#1d4ed8;border-color:#1d4ed8"
+                        id="mf-KOSPI"  onclick="setMarket('KOSPI',this)">KOSPI</button>
+                <button class="btn-filter" style="color:#7c3aed;border-color:#7c3aed"
+                        id="mf-KOSDAQ" onclick="setMarket('KOSDAQ',this)">KOSDAQ</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label text-muted" style="font-size:.8rem">방향 필터</label>
+              <div class="d-flex gap-2 flex-wrap">
+                <button class="btn-filter active" style="color:#374151;border-color:#9ca3af"
+                        id="df-ALL"  onclick="setDir('ALL',this)">전체</button>
+                <button class="btn-filter" style="color:var(--up);border-color:var(--up)"
+                        id="df-UP"   onclick="setDir('UP',this)">상회만</button>
+                <button class="btn-filter" style="color:var(--down);border-color:var(--down)"
+                        id="df-DOWN" onclick="setDir('DOWN',this)">하회만</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 결과 테이블 ── -->
+    <div class="results-card mb-4">
+      <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+        <span class="fw-semibold" style="font-size:.9rem">검색 결과 <span id="filtered-count" class="text-muted"></span></span>
+        <button class="btn btn-sm btn-outline-secondary" onclick="resetScan()">다시 스캔</button>
+      </div>
+      <div class="table-responsive">
+        <table id="res-table" class="table table-hover align-middle mb-0" style="width:100%">
+          <thead>
+            <tr>
+              <th>코드</th>
+              <th>종목명</th>
+              <th>시장</th>
+              <th class="text-end">현재가</th>
+              <th class="text-end">MA120</th>
+              <th class="text-end">이탈률</th>
+              <th>이탈 시각화</th>
+              <th class="text-center">차트</th>
+            </tr>
+          </thead>
+          <tbody id="res-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /results-section -->
+</div><!-- /container -->
+
+<!-- ── 차트 모달 ─────────────────────────────────────────────────────── -->
+<div class="modal fade" id="chartModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="modal-title" id="chart-title">차트</span>
+        <div class="ms-auto d-flex align-items-center gap-3">
+          <a id="naver-link" href="#" target="_blank"
+             class="btn btn-sm btn-outline-light" style="font-size:.75rem">네이버 금융</a>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+      </div>
+      <!-- 통계 바 -->
+      <div class="chart-stat-bar" id="chart-stats"></div>
+      <!-- 차트 영역 -->
+      <div style="position:relative;background:#131722">
+        <div id="chart-loading">데이터 불러오는 중...</div>
+        <div id="chart-container"></div>
+        <div id="vol-container"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+
+<script>
+// ── 상태 ───────────────────────────────────────────────────────────────────
+let allResults   = [];
+let dtInstance   = null;
+let pollTimer    = null;
+let filterMarket = 'ALL';
+let filterDir    = 'ALL';
+let filterRange  = 10;
+let filterBucket = null;  // { min, max, dir } | null
+
+const BUCKETS = [
+  { key:'+5~10', lbl:'+5~10%', min:5,  max:10, dir:'UP',   color:'#ef4444' },
+  { key:'+2~5',  lbl:'+2~5%',  min:2,  max:5,  dir:'UP',   color:'#f97316' },
+  { key:'+0~2',  lbl:'+0~2%',  min:0,  max:2,  dir:'UP',   color:'#fbbf24' },
+  { key:'-0~2',  lbl:'-0~2%',  min:0,  max:2,  dir:'DOWN', color:'#a3e635' },
+  { key:'-2~5',  lbl:'-2~5%',  min:2,  max:5,  dir:'DOWN', color:'#38bdf8' },
+  { key:'-5~10', lbl:'-5~10%', min:5,  max:10, dir:'DOWN', color:'#818cf8' },
+];
+
+// ── 스캔 제어 ──────────────────────────────────────────────────────────────
+function startScan() {
+  fetch('/api/scan/start', {method:'POST'})
+    .then(r => r.json())
+    .then(() => {
+      document.getElementById('start-wrap').style.display    = 'none';
+      document.getElementById('prog-section').style.display  = 'block';
+      document.getElementById('results-section').style.display = 'none';
+      pollStatus();
+    })
+    .catch(() => alert('서버에 연결할 수 없습니다. python app.py 실행 중인지 확인하세요.'));
+}
+
+function pollStatus() {
+  fetch('/api/scan/status')
+    .then(r => r.json())
+    .then(d => {
+      updateProgress(d);
+      if (d.results_count > 0) renderLiveResults(d.results);
+      if (d.done) { clearTimeout(pollTimer); showResults(d.results); return; }
+      pollTimer = setTimeout(pollStatus, 1800);
+    })
+    .catch(() => { pollTimer = setTimeout(pollStatus, 3000); });
+}
+
+function updateProgress(d) {
+  const pct = d.progress || 0;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('pct-text').textContent = pct + '%';
+  document.getElementById('phase-text').textContent = d.phase || '';
+  if (d.results_count > 0)
+    document.getElementById('live-count').textContent = `실시간 발견: ${d.results_count}개`;
+  if (d.error)
+    document.getElementById('phase-text').innerHTML =
+      `<span class="text-danger">오류: ${d.error.split('\n')[0]}</span>`;
+}
+
+function renderLiveResults(results) {
+  if (!document.getElementById('results-section').style.display ||
+      document.getElementById('results-section').style.display === 'none') {
+    document.getElementById('results-section').style.display = 'block';
+    initTable([]);
+  }
+  allResults = results;
+  rebuildTable();
+  renderStats(results);
+  renderDist(results);
+}
+
+function showResults(results) {
+  allResults = results;
+  document.getElementById('prog-section').style.display   = 'none';
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('dist-section').style.display    = 'flex';
+  renderStats(results);
+  renderDist(results);
+  initTable(results);
+  applyFilters();
+}
+
+function resetScan() {
+  fetch('/api/scan/reset', {method:'POST'}).then(() => {
+    allResults = []; filterMarket='ALL'; filterDir='ALL';
+    filterRange=10; filterBucket=null;
+    document.getElementById('range-slider').value = 10;
+    document.getElementById('range-label').textContent = '±10.0%';
+    if (dtInstance) { dtInstance.destroy(); dtInstance = null; }
+    document.getElementById('res-tbody').innerHTML = '';
+    document.getElementById('start-wrap').style.display    = 'block';
+    document.getElementById('prog-section').style.display  = 'none';
+    document.getElementById('results-section').style.display = 'none';
+    document.getElementById('dist-section').style.display  = 'none';
+  });
+}
+
+// ── 통계 카드 ──────────────────────────────────────────────────────────────
+function renderStats(r) {
+  document.getElementById('s-total').textContent  = r.length.toLocaleString();
+  document.getElementById('s-above').textContent  = r.filter(x=>x.deviation>=0).length.toLocaleString();
+  document.getElementById('s-below').textContent  = r.filter(x=>x.deviation<0).length.toLocaleString();
+  document.getElementById('s-near2').textContent  = r.filter(x=>Math.abs(x.deviation)<=2).length.toLocaleString();
+  document.getElementById('s-kospi').textContent  = r.filter(x=>x.market==='KOSPI').length.toLocaleString();
+  document.getElementById('s-kosdaq').textContent = r.filter(x=>x.market==='KOSDAQ').length.toLocaleString();
+}
+
+// ── 분포 히스토그램 ────────────────────────────────────────────────────────
+function renderDist(results) {
+  document.getElementById('dist-section').style.display = 'flex';
+  const counts = {};
+  BUCKETS.forEach(b => counts[b.key] = 0);
+  results.forEach(r => {
+    const abs = Math.abs(r.deviation);
+    const dir = r.deviation >= 0 ? 'UP' : 'DOWN';
+    BUCKETS.forEach(b => {
+      if (b.dir === dir && abs >= b.min && abs < (b.max === 10 ? 10.01 : b.max))
+        counts[b.key]++;
+    });
+  });
+  const maxCount = Math.max(...Object.values(counts), 1);
+  const container = document.getElementById('dist-bars');
+  container.innerHTML = '';
+  BUCKETS.forEach(b => {
+    const cnt  = counts[b.key];
+    const pct  = (cnt / maxCount * 100).toFixed(1);
+    const div  = document.createElement('div');
+    div.className = 'dist-row';
+    div.dataset.key = b.key;
+    div.onclick = () => toggleBucket(b, div);
+    div.innerHTML = `
+      <span class="dist-lbl" style="color:${b.color}">${b.lbl}</span>
+      <div class="dist-bar-wrap">
+        <div class="dist-bar" style="width:${pct}%;background:${b.color}"></div>
+      </div>
+      <span class="dist-count">${cnt}개</span>`;
+    container.appendChild(div);
+  });
+}
+
+function toggleBucket(b, el) {
+  const isActive = el.classList.contains('active');
+  document.querySelectorAll('.dist-row').forEach(r => r.classList.remove('active'));
+  if (isActive) { filterBucket = null; }
+  else          { filterBucket = b; el.classList.add('active'); }
+  applyFilters();
+}
+
+function clearDistFilter() {
+  filterBucket = null;
+  document.querySelectorAll('.dist-row').forEach(r => r.classList.remove('active'));
+  applyFilters();
+}
+
+// ── 슬라이더 ───────────────────────────────────────────────────────────────
+function onSliderChange(val) {
+  filterRange = parseFloat(val);
+  document.getElementById('range-label').textContent = `±${parseFloat(val).toFixed(1)}%`;
+  filterBucket = null;
+  document.querySelectorAll('.dist-row').forEach(r => r.classList.remove('active'));
+  applyFilters();
+}
+
+// ── 시장 / 방향 필터 ───────────────────────────────────────────────────────
+function setMarket(v, btn) {
+  filterMarket = v;
+  ['ALL','KOSPI','KOSDAQ'].forEach(k => document.getElementById('mf-'+k).classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+function setDir(v, btn) {
+  filterDir = v;
+  ['ALL','UP','DOWN'].forEach(k => document.getElementById('df-'+k).classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+// ── DataTable 초기화 ────────────────────────────────────────────────────────
+function initTable(data) {
+  if (dtInstance) { dtInstance.destroy(); dtInstance = null; }
+  buildTbody(data);
+  dtInstance = $('#res-table').DataTable({
+    language:{
+      search:'검색:', lengthMenu:'_MENU_개',
+      info:'총 _TOTAL_건 중 _START_–_END_',
+      paginate:{previous:'이전',next:'다음'},
+      zeroRecords:'조건에 맞는 종목 없음',
+    },
+    pageLength: 25,
+    order: [[5, 'asc']],
+    columnDefs:[
+      {orderable:false, targets:[6,7]},
+      {className:'dt-right', targets:[3,4,5]},
+    ],
+    drawCallback: function() {
+      const info = this.api().page.info();
+      document.getElementById('filtered-count').textContent =
+        `(${info.recordsDisplay.toLocaleString()}개 표시)`;
+    },
+  });
+}
+
+function rebuildTable() {
+  if (!dtInstance) { initTable(allResults); return; }
+  const filtered = getFiltered();
+  dtInstance.destroy(); dtInstance = null;
+  buildTbody(filtered);
+  dtInstance = $('#res-table').DataTable({
+    language:{
+      search:'검색:', lengthMenu:'_MENU_개',
+      info:'총 _TOTAL_건 중 _START_–_END_',
+      paginate:{previous:'이전',next:'다음'},
+      zeroRecords:'조건에 맞는 종목 없음',
+    },
+    pageLength: 25,
+    order: [[5, 'asc']],
+    columnDefs:[
+      {orderable:false, targets:[6,7]},
+      {className:'dt-right', targets:[3,4,5]},
+    ],
+    drawCallback: function() {
+      const info = this.api().page.info();
+      document.getElementById('filtered-count').textContent =
+        `(${info.recordsDisplay.toLocaleString()}개 표시)`;
+    },
+  });
+}
+
+function buildTbody(rows) {
+  const tbody = document.getElementById('res-tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const sign    = r.deviation >= 0 ? '+' : '';
+    const devCls  = r.deviation >= 0 ? 'dev-up' : 'dev-down';
+    const barCls  = r.deviation >= 0 ? 'mini-bar-up' : 'mini-bar-down';
+    const barW    = (Math.abs(r.deviation) / 10 * 100).toFixed(1);
+    const mktBadge = r.market === 'KOSPI'
+      ? '<span class="badge-kospi">KOSPI</span>'
+      : '<span class="badge-kosdaq">KOSDAQ</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-size:.82rem;font-family:monospace">
+        <a href="https://finance.naver.com/item/main.naver?code=${r.code}"
+           target="_blank" class="naver-link">${r.code}</a></td>
+      <td class="fw-semibold" style="font-size:.88rem">${r.name}</td>
+      <td>${mktBadge}</td>
+      <td class="text-end" style="font-size:.88rem">${r.current_price.toLocaleString()}</td>
+      <td class="text-end text-muted" style="font-size:.82rem">${r.ma120.toLocaleString()}</td>
+      <td class="text-end"><span class="dev-badge ${devCls}">${sign}${r.deviation}%</span></td>
+      <td>
+        <div class="mini-bar-wrap">
+          <div class="mini-bar-bg"><div class="mini-bar-fill ${barCls}" style="width:${barW}%"></div></div>
+        </div>
+      </td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-outline-primary" style="font-size:.72rem;padding:.15rem .5rem"
+          onclick="openChart('${r.code}','${r.name}',${r.deviation})">차트</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── 필터 적용 ──────────────────────────────────────────────────────────────
+function getFiltered() {
+  return allResults.filter(r => {
+    const abs = Math.abs(r.deviation);
+    const dir = r.deviation >= 0 ? 'UP' : 'DOWN';
+    if (filterMarket !== 'ALL' && r.market !== filterMarket) return false;
+    if (filterDir    !== 'ALL' && dir !== filterDir)         return false;
+    if (filterBucket) {
+      if (filterBucket.dir !== dir) return false;
+      if (abs < filterBucket.min || abs >= (filterBucket.max === 10 ? 10.01 : filterBucket.max)) return false;
+    } else {
+      if (abs > filterRange) return false;
+    }
+    return true;
+  });
+}
+
+function applyFilters() {
+  if (!dtInstance) return;
+  const filtered = getFiltered();
+  dtInstance.destroy(); dtInstance = null;
+  buildTbody(filtered);
+  dtInstance = $('#res-table').DataTable({
+    language:{
+      search:'검색:', lengthMenu:'_MENU_개',
+      info:'총 _TOTAL_건 중 _START_–_END_',
+      paginate:{previous:'이전',next:'다음'},
+      zeroRecords:'조건에 맞는 종목 없음',
+    },
+    pageLength: 25,
+    order: [[5, 'asc']],
+    columnDefs:[{orderable:false,targets:[6,7]},{className:'dt-right',targets:[3,4,5]}],
+    drawCallback: function() {
+      const info = this.api().page.info();
+      document.getElementById('filtered-count').textContent =
+        `(${info.recordsDisplay.toLocaleString()}개 표시)`;
+    },
+  });
+}
+
+// ── 차트 모달 ──────────────────────────────────────────────────────────────
+let chartInstance = null;
+
+function openChart(code, name, deviation) {
+  document.getElementById('chart-title').textContent = `${name}  (${code})`;
+  document.getElementById('naver-link').href =
+    `https://finance.naver.com/item/main.naver?code=${code}`;
+  document.getElementById('chart-loading').style.display = 'flex';
+  document.getElementById('chart-stats').innerHTML = '';
+  if (chartInstance) { chartInstance.remove(); chartInstance = null; }
+  document.getElementById('chart-container').innerHTML = '';
+  document.getElementById('vol-container').innerHTML   = '';
+
+  const modal = new bootstrap.Modal(document.getElementById('chartModal'));
+  modal.show();
+
+  fetch(`/api/chart/${code}`)
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('chart-loading').style.display = 'none';
+      renderChart(data, code, name, deviation);
+    })
+    .catch(() => {
+      document.getElementById('chart-loading').textContent = '데이터 로드 실패';
+    });
+}
+
+function renderChart(data, code, name, deviation) {
+  const sign   = deviation >= 0 ? '+' : '';
+  const devCls = deviation >= 0 ? 'dev-up-s' : 'dev-down-s';
+
+  // 통계 바
+  const last = data.candles.at(-1);
+  const statsHtml = `
+    <div class="c-stat"><span class="cv">${last.close.toLocaleString()}</span><span class="cl">현재가</span></div>
+    <div class="c-stat"><span class="cv" style="color:#f59e0b">${data.current_ma120.toLocaleString()}</span><span class="cl">MA120</span></div>
+    <div class="c-stat ${devCls}"><span class="cv">${sign}${deviation}%</span><span class="cl">MA 이탈률</span></div>
+    <div class="c-stat"><span class="cv" style="color:#6ee7b7">${data.band_upper.toLocaleString()}</span><span class="cl">+10% 밴드</span></div>
+    <div class="c-stat"><span class="cv" style="color:#93c5fd">${data.band_lower.toLocaleString()}</span><span class="cl">-10% 밴드</span></div>`;
+  document.getElementById('chart-stats').innerHTML = statsHtml;
+
+  // ── 메인 캔들 차트 ──────────────────────────────────────────────────
+  const w = document.getElementById('chart-container').clientWidth;
+  chartInstance = LightweightCharts.createChart(
+    document.getElementById('chart-container'),
+    {
+      width: w, height: 420,
+      layout: { background:{color:'#131722'}, textColor:'#d1d5db' },
+      grid:   { vertLines:{color:'#1e2130'}, horzLines:{color:'#1e2130'} },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor:'#2d3748' },
+      timeScale: { borderColor:'#2d3748', timeVisible:true },
+    }
+  );
+
+  // 캔들스틱
+  const candleSeries = chartInstance.addCandlestickSeries({
+    upColor:'#ef4444', downColor:'#3b82f6',
+    borderUpColor:'#ef4444', borderDownColor:'#3b82f6',
+    wickUpColor:'#ef4444', wickDownColor:'#3b82f6',
+  });
+  candleSeries.setData(data.candles);
+
+  // MA120 선
+  const ma120Series = chartInstance.addLineSeries({
+    color:'#f59e0b', lineWidth:2, title:'MA120', priceLineVisible:false,
+  });
+  ma120Series.setData(data.ma120);
+
+  // ±10% 밴드 수평선
+  ma120Series.createPriceLine({
+    price: data.band_upper, color:'#6ee7b7', lineWidth:1,
+    lineStyle: LightweightCharts.LineStyle.Dashed,
+    axisLabelVisible:true, title:'+10%',
+  });
+  ma120Series.createPriceLine({
+    price: data.band_lower, color:'#93c5fd', lineWidth:1,
+    lineStyle: LightweightCharts.LineStyle.Dashed,
+    axisLabelVisible:true, title:'-10%',
+  });
+
+  // ── 거래량 차트 ──────────────────────────────────────────────────────
+  const volChart = LightweightCharts.createChart(
+    document.getElementById('vol-container'),
+    {
+      width: w, height: 80,
+      layout: { background:{color:'#131722'}, textColor:'#9ca3af' },
+      grid:   { vertLines:{color:'#1e2130'}, horzLines:{color:'#1e2130'} },
+      rightPriceScale: { borderColor:'#2d3748', scaleMargins:{top:0.05, bottom:0} },
+      timeScale: { borderColor:'#2d3748', visible:false },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    }
+  );
+  const volSeries = volChart.addHistogramSeries({
+    priceFormat:{type:'volume'}, priceScaleId:'', color:'#3b82f650',
+  });
+  volSeries.setData(data.volumes);
+  volChart.priceScale('').applyOptions({ scaleMargins:{top:0,bottom:0} });
+
+  // 두 차트 시간축 동기화
+  chartInstance.timeScale().subscribeVisibleLogicalRangeChange(range => {
+    if (range !== null) volChart.timeScale().setVisibleLogicalRange(range);
+  });
+  volChart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+    if (range !== null) chartInstance.timeScale().setVisibleLogicalRange(range);
+  });
+
+  // 최근 60일 기본 뷰
+  const all = data.candles;
+  if (all.length > 60) {
+    chartInstance.timeScale().setVisibleRange({
+      from: all[all.length - 65].time,
+      to:   all[all.length - 1].time,
+    });
+  }
+
+  // 반응형 리사이즈
+  const resizeObs = new ResizeObserver(() => {
+    const nw = document.getElementById('chart-container').clientWidth;
+    if (nw > 0) {
+      chartInstance.applyOptions({width:nw});
+      volChart.applyOptions({width:nw});
+    }
+  });
+  resizeObs.observe(document.getElementById('chart-container'));
+}
+
+// ── 페이지 로드 시 기존 상태 복원 ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  fetch('/api/scan/status')
+    .then(r => r.json())
+    .then(d => {
+      if (d.running) {
+        document.getElementById('start-wrap').style.display   = 'none';
+        document.getElementById('prog-section').style.display = 'block';
+        updateProgress(d);
+        pollStatus();
+      } else if (d.done && d.results_count > 0) {
+        document.getElementById('start-wrap').style.display = 'none';
+        showResults(d.results);
+      }
+    }).catch(() => {});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보고서 생성기</title>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1d4ed8; --primary-light: #eff6ff;
+      --surface: #ffffff; --surface-2: #f8fafc; --border: #e2e8f0;
+      --text: #1e293b; --text-muted: #64748b;
+      --success: #10b981; --danger: #ef4444;
+      --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Pretendard','Malgun Gothic',-apple-system,sans-serif; background:#f1f5f9; color:var(--text); min-height:100vh; }
+
+    /* HEADER */
+    header { background:var(--surface); border-bottom:1px solid var(--border); padding:0 28px; height:60px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .header-left { display:flex; align-items:center; gap:12px; }
+    .logo-icon { width:34px; height:34px; background:var(--primary); border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; }
+    h1 { font-size:18px; font-weight:700; }
+    #clock { font-size:14px; font-weight:600; color:var(--text-muted); background:var(--surface-2); padding:6px 14px; border-radius:8px; border:1px solid var(--border); min-width:180px; text-align:center; letter-spacing:.5px; }
+
+    /* LAYOUT */
+    .container { display:grid; grid-template-columns:360px 1fr; gap:20px; padding:24px; max-width:1400px; margin:0 auto; }
+    @media(max-width:900px){ .container{ grid-template-columns:1fr; } }
+
+    /* CARD */
+    .card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); }
+    .card-header { padding:14px 20px; border-bottom:1px solid var(--border); font-size:13px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; display:flex; align-items:center; gap:8px; }
+    .step-badge { background:var(--primary); color:white; font-size:11px; width:18px; height:18px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+    .card-body { padding:18px 20px; }
+
+    /* LEFT */
+    .left-panel { display:flex; flex-direction:column; gap:14px; }
+
+    /* DROP ZONE */
+    .drop-zone { border:2px dashed #cbd5e1; border-radius:10px; padding:24px 16px; text-align:center; cursor:pointer; transition:all .2s; background:var(--surface-2); }
+    .drop-zone:hover,.drop-zone.drag-over { border-color:var(--primary); background:var(--primary-light); }
+    .drop-zone .icon { font-size:28px; margin-bottom:8px; }
+    .drop-zone p { font-size:13px; color:var(--text-muted); line-height:1.6; }
+    .drop-zone strong { color:var(--primary); }
+    .drop-zone input { display:none; }
+
+    /* INFO BOX */
+    .info-box { background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; font-size:12px; color:#0369a1; line-height:1.7; margin-bottom:12px; }
+    .info-box b { color:#0c4a6e; }
+
+    /* FILE LIST */
+    .file-list { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+    .file-item { border-radius:9px; border:1px solid var(--border); overflow:hidden; }
+    .file-item-top { display:flex; align-items:center; gap:8px; padding:9px 12px; font-size:13px; }
+    .file-icon { font-size:17px; flex-shrink:0; }
+    .file-name { flex:1; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .file-size { color:var(--text-muted); font-size:11px; flex-shrink:0; }
+    .remove-btn { background:none; border:none; cursor:pointer; color:#94a3b8; font-size:15px; padding:2px 4px; border-radius:4px; flex-shrink:0; }
+    .remove-btn:hover { color:var(--danger); background:#fef2f2; }
+    .file-readable { border-color:#bbf7d0; background:#f0fdf4; }
+    .file-binary { border-color:#fde68a; background:#fffbeb; }
+    .file-status { font-size:11px; font-weight:600; flex-shrink:0; }
+    .status-ok { color:#16a34a; }
+    .status-warn { color:#d97706; }
+
+    /* ANALYZE BUTTON (inside file item) */
+    .analyze-btn { display:block; width:100%; padding:8px 12px; background:var(--primary); color:white; border:none; font-size:13px; font-weight:700; cursor:pointer; transition:background .15s; text-align:center; }
+    .analyze-btn:hover { background:var(--primary-dark); }
+
+    /* FORM */
+    label { font-size:13px; font-weight:600; color:var(--text); display:block; margin-bottom:5px; }
+    input[type="text"], textarea, select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; color:var(--text); background:var(--surface); outline:none; transition:border-color .15s,box-shadow .15s; }
+    input:focus, textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+    textarea { resize:vertical; min-height:90px; line-height:1.6; }
+    .form-group { margin-bottom:14px; }
+    .form-group:last-child { margin-bottom:0; }
+    .hint { font-size:12px; color:var(--text-muted); margin-top:5px; line-height:1.5; }
+
+    /* REF TAGS */
+    .ref-tag { display:inline-flex; align-items:center; gap:5px; background:#fef3c7; border:1px solid #fcd34d; color:#92400e; font-size:12px; font-weight:600; padding:4px 10px; border-radius:20px; margin:4px 4px 0 0; }
+    .ref-tags-wrap { margin-top:8px; display:flex; flex-wrap:wrap; }
+
+    /* RIGHT */
+    .right-panel { display:flex; flex-direction:column; gap:14px; }
+
+    /* TABS */
+    .tabs { display:flex; gap:4px; padding:4px; background:var(--surface-2); border-radius:10px; border:1px solid var(--border); width:fit-content; }
+    .tab-btn { padding:7px 18px; border:none; border-radius:7px; font-size:13px; font-weight:600; cursor:pointer; background:none; color:var(--text-muted); transition:all .15s; }
+    .tab-btn.active { background:var(--surface); color:var(--primary); box-shadow:0 1px 4px rgba(0,0,0,.1); }
+
+    /* TOOLBAR */
+    .toolbar { display:flex; gap:4px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--border); }
+    .tool-btn { padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:var(--surface); cursor:pointer; font-size:13px; color:var(--text); transition:all .15s; }
+    .tool-btn:hover { background:var(--primary-light); border-color:var(--primary); color:var(--primary); }
+    .toolbar-sep { width:1px; background:var(--border); margin:0 4px; }
+
+    /* EDITOR */
+    #editor { width:100%; min-height:460px; padding:24px 28px; border:none; outline:none; font-size:15px; font-family:inherit; line-height:1.8; color:var(--text); }
+    #editor:empty:before { content:attr(data-placeholder); color:#94a3b8; pointer-events:none; }
+
+    /* PREVIEW */
+    #preview { display:none; padding:32px 36px; min-height:460px; font-size:14px; line-height:1.9; }
+    #preview h1,#preview h2,#preview h3 { margin:1em 0 .5em; }
+    #preview h1 { font-size:20px; border-bottom:2px solid var(--primary); padding-bottom:8px; }
+    #preview h2 { font-size:17px; }
+    #preview p { margin-bottom:.8em; }
+    #preview table { width:100%; border-collapse:collapse; margin:1em 0; }
+    #preview th,#preview td { border:1px solid var(--border); padding:8px 12px; font-size:13px; text-align:left; }
+    #preview th { background:var(--primary-light); font-weight:700; }
+
+    /* ACTION BAR */
+    .action-bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:14px 20px; border-top:1px solid var(--border); background:var(--surface-2); border-radius:0 0 var(--radius) var(--radius); }
+
+    /* BUTTONS */
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; border:none; transition:all .15s; white-space:nowrap; }
+    .btn-primary { background:var(--primary); color:white; }
+    .btn-primary:hover { background:var(--primary-dark); transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.3); }
+    .btn-outline { background:white; color:var(--text); border:1px solid var(--border); }
+    .btn-outline:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-light); }
+    .btn-success { background:var(--success); color:white; }
+    .btn-success:hover { opacity:.9; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; transform:none !important; }
+    .spacer { flex:1; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:28px; right:28px; background:#1e293b; color:white; padding:12px 20px; border-radius:10px; font-size:14px; font-weight:500; opacity:0; transform:translateY(10px); transition:all .25s; pointer-events:none; z-index:999; max-width:340px; }
+    #toast.show { opacity:1; transform:translateY(0); }
+    #toast.success { background:var(--success); }
+    #toast.error { background:var(--danger); }
+
+    @media print {
+      body { background:white; }
+      header,.left-panel,.tabs,.toolbar,.action-bar,#editor { display:none !important; }
+      #preview { display:block !important; padding:20px; }
+      .card { box-shadow:none; border:none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo-icon">📄</div>
+    <h1>보고서 생성기</h1>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+
+    <!-- STEP 1 -->
+    <div class="card">
+      <div class="card-header"><span class="step-badge">1</span> 상사 보고서 업로드</div>
+      <div class="card-body">
+        <div class="info-box">
+          <b>사용 방법</b><br>
+          상사가 쓴 보고서를 올리면 구조·양식을 자동 분석해 빈 양식을 만들어 드립니다.<br>
+          TXT · HTML · CSV · MD 파일은 자동 분석 가능합니다.
+        </div>
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div class="icon">📁</div>
+          <p><strong>클릭하거나 파일을 드래그</strong>하세요</p>
+          <p style="margin-top:6px;font-size:12px;">TXT · HTML · CSV · MD (자동 분석)<br>HWP · XLSX · DOCX · PDF (파일명만 표시)</p>
+          <input type="file" id="fileInput" multiple accept=".txt,.md,.html,.htm,.csv,.json,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf">
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card">
+      <div class="card-header"><span class="step-badge">2</span> 출처 및 코멘트</div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>출처 태그</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="refInput" placeholder="예: 2024년 상반기 보고서" style="flex:1;" />
+            <button class="btn btn-outline" onclick="addRef()" style="padding:8px 12px;font-size:13px;">추가</button>
+          </div>
+          <div class="ref-tags-wrap" id="refTags"></div>
+        </div>
+        <div class="form-group">
+          <label>메모</label>
+          <textarea id="commentInput" style="min-height:70px;" placeholder="상사 스타일 메모&#10;예: 결론 먼저, 수치는 굵게"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="card" style="flex:1;display:flex;flex-direction:column;">
+
+      <div style="padding:14px 20px 0;display:flex;align-items:center;gap:12px;">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('edit')">✏️ 작성·편집</button>
+          <button class="tab-btn" onclick="switchTab('preview')">👁 미리보기</button>
+        </div>
+      </div>
+
+      <div class="toolbar" id="editToolbar">
+        <button class="tool-btn" onclick="fmt('bold')"><b>B</b></button>
+        <button class="tool-btn" onclick="fmt('italic')"><i>I</i></button>
+        <button class="tool-btn" onclick="fmt('underline')"><u>U</u></button>
+        <div class="toolbar-sep"></div>
+        <button class="tool-btn" onclick="insertHeading(1)">H1</button>
+        <button class="tool-btn" onclick="insertHeading(2)">H2</button>
+        <button class="tool-btn" onclick="insertHeading(3)">H3</button>
+        <div class="toolbar-sep"></div>
+        <button class="tool-btn" onclick="insertTable()">표 삽입</button>
+        <button class="tool-btn" onclick="insertBullet()">• 목록</button>
+        <div class="toolbar-sep"></div>
+        <button class="tool-btn" onclick="clearEditor()" style="color:#ef4444;">초기화</button>
+      </div>
+
+      <div style="flex:1;overflow:auto;">
+        <div id="editor" contenteditable="true"
+          data-placeholder="① 좌측에서 상사 보고서 파일을 업로드하세요.  →  ② '이 양식으로 만들기'를 클릭하면 빈 양식이 자동으로 만들어집니다."
+          oninput="onEditorInput()"></div>
+        <div id="preview"></div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-outline" onclick="applyTemplate()">📋 기본 템플릿</button>
+        <div class="spacer"></div>
+        <button class="btn btn-outline" onclick="copyForWord()" id="copyBtn" disabled>📋 Word 복사</button>
+        <button class="btn btn-success" onclick="downloadPDF()" id="pdfBtn" disabled>⬇ PDF 저장</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── CLOCK ──
+(function tick(){
+  const now = new Date(), pad = n=>String(n).padStart(2,'0');
+  const days = ['일','월','화','수','목','금','토'];
+  document.getElementById('clock').textContent =
+    `${now.getFullYear()}. ${pad(now.getMonth()+1)}. ${pad(now.getDate())} (${days[now.getDay()]})  ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  setTimeout(tick, 1000);
+})();
+
+// ── FILE UPLOAD ──
+let uploadedFiles = [];
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e=>{ e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', ()=>dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e=>{ e.preventDefault(); dropZone.classList.remove('drag-over'); handleFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change', e=>handleFiles(e.target.files));
+
+function handleFiles(files) {
+  [...files].forEach(file => {
+    if (uploadedFiles.find(f=>f.name===file.name)) return;
+    const ext = file.name.split('.').pop().toLowerCase();
+    const readable = ['txt','md','html','htm','csv','json'].includes(ext);
+    if (readable) {
+      const reader = new FileReader();
+      reader.onload = e => { uploadedFiles.push({name:file.name, size:file.size, content:e.target.result, ext}); renderFileList(); };
+      reader.readAsText(file, 'utf-8');
+    } else {
+      uploadedFiles.push({name:file.name, size:file.size, content:null, ext});
+      renderFileList();
+    }
+  });
+  fileInput.value = '';
+}
+
+function fmtSize(b){ return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'; }
+function fileIcon(n){ const e=n.split('.').pop().toLowerCase(); return {txt:'📄',md:'📝',html:'🌐',htm:'🌐',csv:'📊',json:'⚙️',pdf:'📕',doc:'📘',docx:'📘',xls:'📗',xlsx:'📗',ppt:'📙',pptx:'📙',hwp:'📒',hwpx:'📒'}[e]||'📄'; }
+
+function renderFileList() {
+  document.getElementById('fileList').innerHTML = uploadedFiles.map((f,i) => `
+    <div class="file-item ${f.content?'file-readable':'file-binary'}">
+      <div class="file-item-top">
+        <span class="file-icon">${fileIcon(f.name)}</span>
+        <span class="file-name" title="${f.name}">${f.name}</span>
+        <span class="file-size">${fmtSize(f.size)}</span>
+        <span class="file-status ${f.content?'status-ok':'status-warn'}">${f.content?'✓ 분석 가능':'⚠ 직접입력 필요'}</span>
+        <button class="remove-btn" onclick="removeFile(${i})">✕</button>
+      </div>
+      ${f.content ? `<button class="analyze-btn" onclick="analyzeFile(${i})">🔍 이 양식으로 만들기</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function removeFile(i){ uploadedFiles.splice(i,1); renderFileList(); }
+
+// ── STRUCTURE ANALYZER ──
+function analyzeFile(i) {
+  const f = uploadedFiles[i];
+  if (!f.content) return;
+  const html = buildTemplate(f.content, f.ext, f.name);
+  const editor = document.getElementById('editor');
+  if (editor.innerHTML.trim() && !confirm(`현재 편집 내용이 사라집니다.\n"${f.name}" 양식으로 덮어쓸까요?`)) return;
+  editor.innerHTML = html;
+  updateOutputBtns(true);
+  switchTab('edit');
+  showToast(`"${f.name}" 양식 분석 완료! 내용을 채워주세요.`, 'success');
+}
+
+function buildTemplate(text, ext, filename) {
+  if (ext === 'html' || ext === 'htm') return extractHTMLTemplate(text);
+  if (ext === 'csv') return extractCSVTemplate(text);
+  if (ext === 'md') return extractMDTemplate(text);
+  return extractTXTTemplate(text);
+}
+
+// ── HTML 템플릿 추출 ──
+function extractHTMLTemplate(html) {
+  const tmp = document.createElement('div');
+  const m = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  tmp.innerHTML = m ? m[1] : html;
+
+  // 내용 비우기: p/td/li의 텍스트를 빈칸으로
+  tmp.querySelectorAll('p, li').forEach(el => { if(!el.querySelector('table,ul,ol')) el.innerHTML = ''; });
+  tmp.querySelectorAll('td').forEach(el => { el.innerHTML = ''; });
+  // th(헤더)는 유지
+  return tmp.innerHTML;
+}
+
+// ── CSV 템플릿 추출 ──
+function extractCSVTemplate(text) {
+  const rows = text.trim().split('\n').map(r => r.split(',').map(c => c.trim()));
+  if (rows.length === 0) return '<p></p>';
+  const headers = rows[0];
+  const th = headers.map(h => `<th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">${esc(h)}</th>`).join('');
+  const blankRow = `<tr>${headers.map(()=>`<td style="border:1px solid #e2e8f0;padding:8px;min-width:60px;"></td>`).join('')}</tr>`;
+  return `<table style="width:100%;border-collapse:collapse;margin:12px 0;">
+  <thead><tr>${th}</tr></thead>
+  <tbody>${blankRow.repeat(3)}</tbody>
+</table>`;
+}
+
+// ── MD 템플릿 추출 ──
+function extractMDTemplate(text) {
+  const lines = text.split('\n');
+  let html = '';
+  let inList = false, inTable = false;
+  const tableRows = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const hMatch = line.match(/^(#{1,6})\s+(.+)/);
+    const hrMatch = line.match(/^\s*[-*]{3,}\s*$/);
+    const listMatch = line.match(/^(\s*)[-*+]\s+(.+)/);
+    const olMatch = line.match(/^(\s*)\d+\.\s+(.+)/);
+    const tableMatch = line.match(/^\|.+\|/);
+
+    // 표
+    if (tableMatch) {
+      if (!inTable) { inTable = true; tableRows.length = 0; }
+      if (!line.match(/^\|[-|: ]+\|$/)) tableRows.push(line);
+      continue;
+    } else if (inTable) {
+      inTable = false;
+      html += renderMDTableTemplate(tableRows);
+      tableRows.length = 0;
+    }
+
+    // 목록 끝
+    if (!listMatch && !olMatch && inList) { html += '</ul>'; inList = false; }
+
+    if (hMatch) {
+      const lvl = hMatch[1].length;
+      html += `<h${lvl}>${esc(hMatch[2].trim())}</h${lvl}>\n`;
+    } else if (hrMatch) {
+      html += '<hr>\n';
+    } else if (listMatch || olMatch) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li></li>`;
+    } else if (line.trim() === '') {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += '<p><br></p>\n';
+    } else {
+      html += `<p></p>\n`;
+    }
+  }
+  if (inTable) html += renderMDTableTemplate(tableRows);
+  if (inList) html += '</ul>';
+  return html || '<p></p>';
+}
+
+function renderMDTableTemplate(rows) {
+  if (rows.length === 0) return '';
+  const headers = rows[0].split('|').filter((_,i,a)=>i>0&&i<a.length-1).map(h=>h.trim());
+  const th = headers.map(h=>`<th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">${esc(h)}</th>`).join('');
+  const blankRow = `<tr>${headers.map(()=>`<td style="border:1px solid #e2e8f0;padding:8px;"></td>`).join('')}</tr>`;
+  return `<table style="width:100%;border-collapse:collapse;margin:12px 0;"><thead><tr>${th}</tr></thead><tbody>${blankRow.repeat(Math.max(rows.length-1,2))}</tbody></table>\n`;
+}
+
+// ── TXT 템플릿 추출 ──
+function extractTXTTemplate(text) {
+  const lines = text.split('\n');
+  let html = '';
+  let i = 0;
+
+  // 첫 번째 비어있지 않은 줄 = 제목
+  while (i < lines.length && lines[i].trim() === '') i++;
+  if (i < lines.length) {
+    html += `<h1>${esc(lines[i].trim())}</h1>\n`;
+    i++;
+  }
+
+  // 두 번째 비어있지 않은 줄에 날짜/작성자 정보가 있으면 유지
+  while (i < lines.length && lines[i].trim() === '') i++;
+  if (i < lines.length && /\d{4}|작성|보고|날짜|date/i.test(lines[i])) {
+    html += `<p>${esc(lines[i].trim())}</p>\n`;
+    i++;
+  }
+
+  // 나머지 파싱
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (trimmed === '') { html += '<p><br></p>\n'; i++; continue; }
+
+    // 소제목 먼저: 가/나/다/라 또는 ①②③ 또는 소문자(a/b/c) + 점·괄호
+    if (/^[가나다라마바사아자차카타파하①-⑳a-z][.、。\)）]\s*.+/.test(trimmed)) {
+      html += `<h3>${esc(trimmed)}</h3>\n<p></p>\n`;
+      i++;
+      continue;
+    }
+
+    // 대제목: 숫자(1~9) 또는 로마자(Ⅰ~Ⅹ) + 점·괄호
+    if (/^[1-9Ⅰ-Ⅹ]{1,2}[.、。\)）]\s*.+/.test(trimmed)) {
+      html += `<h2>${esc(trimmed)}</h2>\n<p></p>\n`;
+      i++;
+      continue;
+    }
+
+    // 표 형태: │ 또는 | 포함
+    if (trimmed.includes('│') || (trimmed.includes('|') && trimmed.split('|').length >= 3)) {
+      const tableBlock = [];
+      while (i < lines.length && (lines[i].includes('│') || lines[i].includes('|') || lines[i].match(/^[-─═]+$/))) {
+        if (!lines[i].match(/^[-─═\s]+$/)) tableBlock.push(lines[i]);
+        i++;
+      }
+      if (tableBlock.length > 0) html += buildTableFromBlock(tableBlock);
+      continue;
+    }
+
+    // 목록: -, ·, ○, •, * 시작
+    if (/^[-·○•\*]\s/.test(trimmed)) {
+      let listHTML = '<ul>\n';
+      while (i < lines.length && /^[-·○•\*]\s/.test(lines[i].trim())) {
+        listHTML += '<li></li>\n';
+        i++;
+      }
+      listHTML += '</ul>\n';
+      html += listHTML;
+      continue;
+    }
+
+    // 일반 문단
+    html += `<p></p>\n`;
+    i++;
+  }
+
+  return html || '<p></p>';
+}
+
+function buildTableFromBlock(rows) {
+  // 구분자로 셀 분리
+  const sep = rows[0].includes('│') ? '│' : '|';
+  const cells = rows.map(r => r.split(sep).map(c=>c.trim()).filter(c=>c!==''));
+  if (cells.length === 0) return '';
+  const maxCols = Math.max(...cells.map(r=>r.length));
+  const th = cells[0].map(h=>`<th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">${esc(h)}</th>`).join('');
+  const blankRow = `<tr>${Array(maxCols).fill(`<td style="border:1px solid #e2e8f0;padding:8px;"></td>`).join('')}</tr>`;
+  const dataRowCount = Math.max(cells.length - 1, 2);
+  return `<table style="width:100%;border-collapse:collapse;margin:12px 0;"><thead><tr>${th}</tr></thead><tbody>${blankRow.repeat(dataRowCount)}</tbody></table>\n`;
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── REFERENCE TAGS ──
+let refs = [];
+function addRef() {
+  const v = document.getElementById('refInput').value.trim();
+  if (!v || refs.includes(v)) { if(v) showToast('이미 추가됨'); return; }
+  refs.push(v); document.getElementById('refInput').value = ''; renderRefs();
+}
+document.getElementById('refInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addRef(); });
+function renderRefs() {
+  document.getElementById('refTags').innerHTML = refs.map((r,i)=>
+    `<span class="ref-tag">📌 ${r} <span style="cursor:pointer;margin-left:4px;" onclick="removeRef(${i})">✕</span></span>`
+  ).join('');
+}
+function removeRef(i){ refs.splice(i,1); renderRefs(); }
+
+// ── TABS ──
+function switchTab(tab) {
+  const ed = document.getElementById('editor');
+  const pv = document.getElementById('preview');
+  const tb = document.getElementById('editToolbar');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if (tab==='edit') {
+    ed.style.display='block'; pv.style.display='none'; tb.style.display='flex';
+    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+  } else {
+    pv.innerHTML = ed.innerHTML || '<p style="color:#94a3b8;font-style:italic;">미리볼 내용이 없습니다.</p>';
+    ed.style.display='none'; pv.style.display='block'; tb.style.display='none';
+    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+  }
+}
+
+// ── TOOLBAR ──
+function fmt(cmd){ document.execCommand(cmd,false,null); document.getElementById('editor').focus(); }
+function insertHeading(l){ document.execCommand('formatBlock',false,`h${l}`); }
+function insertTable(){
+  document.execCommand('insertHTML',false,`<table style="width:100%;border-collapse:collapse;margin:12px 0;">
+  <thead><tr>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">항목</th>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">내용</th>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">비고</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;"></td></tr>
+    <tr><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;"></td></tr>
+  </tbody>
+</table><p><br></p>`);
+}
+function insertBullet(){ document.execCommand('insertUnorderedList',false,null); }
+function clearEditor(){
+  if(!document.getElementById('editor').innerHTML.trim()) return;
+  if(confirm('편집 내용을 모두 지우시겠습니까?')){ document.getElementById('editor').innerHTML=''; updateOutputBtns(false); }
+}
+function onEditorInput(){ updateOutputBtns(!!document.getElementById('editor').innerHTML.trim()); }
+function updateOutputBtns(e){ document.getElementById('copyBtn').disabled=!e; document.getElementById('pdfBtn').disabled=!e; }
+
+// ── TEMPLATES ──
+const TEMPLATES = {
+  weekly:`<h1>주간 업무 보고</h1>
+<p><strong>보고일:</strong> {DATE} &nbsp;|&nbsp; <strong>보고자:</strong> </p>
+<h2>1. 이번 주 주요 업무</h2>
+<table style="width:100%;border-collapse:collapse;margin:8px 0;">
+  <thead><tr>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;width:12%">순번</th>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;">업무 내용</th>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;width:18%">진행률</th>
+    <th style="border:1px solid #e2e8f0;padding:8px;background:#eff6ff;width:18%">비고</th>
+  </tr></thead>
+  <tbody>
+    <tr><td style="border:1px solid #e2e8f0;padding:8px;text-align:center;">1</td><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;text-align:center;">%</td><td style="border:1px solid #e2e8f0;padding:8px;"></td></tr>
+    <tr><td style="border:1px solid #e2e8f0;padding:8px;text-align:center;">2</td><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;text-align:center;">%</td><td style="border:1px solid #e2e8f0;padding:8px;"></td></tr>
+    <tr><td style="border:1px solid #e2e8f0;padding:8px;text-align:center;">3</td><td style="border:1px solid #e2e8f0;padding:8px;"></td><td style="border:1px solid #e2e8f0;padding:8px;text-align:center;">%</td><td style="border:1px solid #e2e8f0;padding:8px;"></td></tr>
+  </tbody>
+</table>
+<h2>2. 다음 주 계획</h2>
+<ul><li></li><li></li><li></li></ul>
+<h2>3. 특이사항</h2><p></p>`,
+  project:`<h1>프로젝트 현황 보고</h1><p><strong>보고일:</strong> {DATE}</p><h2>1. 프로젝트 개요</h2><p><strong>프로젝트명:</strong>  &nbsp;<strong>담당자:</strong>  &nbsp;<strong>기간:</strong> </p><h2>2. 진행 현황</h2><p></p><h2>3. 주요 이슈</h2><p></p><h2>4. 향후 계획</h2><p></p>`,
+  monthly:`<h1>월간 실적 보고</h1><p><strong>보고일:</strong> {DATE}</p><h2>1. 실적 요약</h2><p></p><h2>2. 목표 대비 달성률</h2><p></p><h2>3. 주요 성과</h2><p></p><h2>4. 미달 항목 및 원인</h2><p></p><h2>5. 다음 달 계획</h2><p></p>`,
+  issue:`<h1>이슈·사고 보고</h1><p><strong>보고일:</strong> {DATE} &nbsp;|&nbsp; <strong>보고자:</strong> </p><h2>1. 이슈 개요</h2><p><strong>발생일시:</strong>  &nbsp;<strong>발생 장소:</strong> </p><h2>2. 상세 내용</h2><p></p><h2>3. 원인 분석</h2><p></p><h2>4. 조치 사항</h2><p></p><h2>5. 재발 방지 대책</h2><p></p>`
+};
+const TPL_LABELS = { weekly:'주간 업무 보고', project:'프로젝트 현황 보고', monthly:'월간 실적 보고', issue:'이슈·사고 보고' };
+
+function applyTemplate() {
+  const keys = Object.keys(TEMPLATES);
+  const labels = keys.map(k=>TPL_LABELS[k]);
+  const choice = prompt(`기본 템플릿을 선택하세요:\n${labels.map((l,i)=>`${i+1}. ${l}`).join('\n')}\n\n번호 입력 (1~${keys.length}):`);
+  const idx = parseInt(choice)-1;
+  if (isNaN(idx)||idx<0||idx>=keys.length) return;
+  const now=new Date(), pad=n=>String(n).padStart(2,'0');
+  const d=`${now.getFullYear()}년 ${pad(now.getMonth()+1)}월 ${pad(now.getDate())}일`;
+  document.getElementById('editor').innerHTML = TEMPLATES[keys[idx]].replace(/{DATE}/g,d);
+  updateOutputBtns(true);
+  showToast(`${labels[idx]} 템플릿 로드됨`, 'success');
+  switchTab('edit');
+}
+
+// ── OUTPUT ──
+function copyForWord(){
+  const content=document.getElementById('editor').innerHTML;
+  if(!content.trim()){ showToast('복사할 내용이 없습니다.'); return; }
+  const blob=new Blob([content],{type:'text/html'});
+  navigator.clipboard.write([new ClipboardItem({'text/html':blob})]).then(()=>{
+    showToast('복사됐습니다. Word에서 Ctrl+V 하세요.','success');
+  }).catch(()=>{
+    const tmp=document.createElement('div'); tmp.innerHTML=content; document.body.appendChild(tmp);
+    const r=document.createRange(); r.selectNode(tmp);
+    window.getSelection().removeAllRanges(); window.getSelection().addRange(r);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges(); document.body.removeChild(tmp);
+    showToast('복사됐습니다.','success');
+  });
+}
+
+function downloadPDF(){
+  const content=document.getElementById('editor').innerHTML;
+  if(!content.trim()){ showToast('저장할 내용이 없습니다.'); return; }
+  const now=new Date(), pad=n=>String(n).padStart(2,'0');
+  const title=`보고서_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}`;
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${title}</title>
+<style>body{font-family:'Malgun Gothic',sans-serif;font-size:14px;line-height:1.8;color:#1e293b;padding:40px 50px;max-width:800px;margin:0 auto;}
+h1{font-size:20px;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:20px;}
+h2{font-size:16px;margin-top:24px;margin-bottom:8px;}h3{font-size:14px;margin-top:16px;}
+table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #e2e8f0;padding:7px 10px;font-size:13px;}
+th{background:#eff6ff;font-weight:700;}ul,ol{padding-left:20px;}@media print{body{padding:20px;}}</style>
+</head><body>${content}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.close();
+}
+
+// ── TOAST ──
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  setTimeout(()=>{ t.className=''; },3200);
+}
+</script>
+</body>
+</html>

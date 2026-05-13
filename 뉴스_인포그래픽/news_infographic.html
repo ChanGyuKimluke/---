@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>글로벌 금융 뉴스 인포그래픽 — 2026.05.11</title>
+  <style>
+    /* ─── Reset & Variables ─── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg:      #0b0d12;
+      --s1:      #13161f;
+      --s2:      #1a1e2a;
+      --s3:      #222739;
+      --brd:     #2c3148;
+      --eco:     #3b82f6;
+      --tec:     #10b981;
+      --com:     #f59e0b;
+      --red:     #ef4444;
+      --txt:     #dde3f0;
+      --muted:   #7b859a;
+      --wht:     #ffffff;
+      --eco-bg:  rgba(59,130,246,.10);
+      --tec-bg:  rgba(16,185,129,.10);
+      --com-bg:  rgba(245,158,11,.10);
+      --hover-bg:rgba(239,68,68,.10);
+    }
+    html { scroll-behavior:smooth; }
+    body { background:var(--bg); color:var(--txt); font-family:'Segoe UI','Apple SD Gothic Neo',sans-serif; }
+    a    { text-decoration:none; color:inherit; }
+
+    /* Subtle grid overlay */
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:linear-gradient(rgba(59,130,246,.025) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(59,130,246,.025) 1px,transparent 1px);
+      background-size:52px 52px;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position:sticky; top:0; z-index:200;
+      background:rgba(11,13,18,.93); backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--brd);
+    }
+    .h-inner {
+      max-width:1500px; margin:0 auto; padding:0 24px;
+      display:flex; align-items:center; justify-content:space-between; gap:20px;
+      height:62px;
+    }
+    .logo { display:flex; align-items:center; gap:11px; }
+    .logo-box {
+      width:34px; height:34px; border-radius:8px;
+      background:linear-gradient(135deg,#3b82f6,#8b5cf6);
+      display:flex; align-items:center; justify-content:center;
+      font-size:17px; font-weight:900; color:#fff; flex-shrink:0;
+    }
+    .logo-name { font-size:1rem; font-weight:800; color:var(--wht); letter-spacing:-.2px; }
+    .logo-sub  { font-size:.68rem; color:var(--muted); letter-spacing:.3px; }
+
+    /* Source badges */
+    .src-row { display:flex; gap:6px; align-items:center; }
+    .sb {
+      font-size:.62rem; font-weight:800; padding:3px 9px; border-radius:4px;
+      border:1px solid; letter-spacing:.3px;
+    }
+    .sb-yf  { color:#a78bfa; border-color:rgba(167,139,250,.35); background:rgba(167,139,250,.08); }
+    .sb-cnbc{ color:#fca5a5; border-color:rgba(252,165,165,.35); background:rgba(252,165,165,.08); }
+    .sb-bl  { color:#93c5fd; border-color:rgba(147,197,253,.35); background:rgba(147,197,253,.08); }
+    .sb-ft  { color:#fdba74; border-color:rgba(253,186,116,.35); background:rgba(253,186,116,.08); }
+    .sb-rt  { color:#fcd34d; border-color:rgba(252,211,77,.35);  background:rgba(252,211,77,.08);  }
+    .sb-wsj { color:#6ee7b7; border-color:rgba(110,231,183,.35); background:rgba(110,231,183,.08); }
+
+    /* Clock */
+    .clock-area { display:flex; align-items:center; gap:14px; }
+    .live-pill {
+      display:flex; align-items:center; gap:6px;
+      background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.3);
+      border-radius:20px; padding:4px 12px;
+      font-size:.68rem; font-weight:800; color:var(--red); letter-spacing:.5px;
+    }
+    .dot { width:7px; height:7px; border-radius:50%; background:var(--red); animation:blink 1.3s ease infinite; }
+    @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.65)} }
+    .clk { text-align:right; }
+    #clk-time { font-family:'Consolas','Courier New',monospace; font-size:1.55rem; font-weight:800; color:var(--wht); letter-spacing:1.5px; }
+    #clk-date { font-size:.68rem; color:var(--muted); letter-spacing:.3px; }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap { background:var(--s1); border-bottom:1px solid var(--brd); overflow:hidden; height:32px; display:flex; align-items:center; }
+    .ticker-track { display:flex; animation:scroll 40s linear infinite; white-space:nowrap; }
+    @keyframes scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .ti {
+      display:inline-flex; gap:8px; align-items:center; padding:0 28px;
+      border-right:1px solid var(--brd); font-size:.73rem; font-family:'Consolas',monospace;
+    }
+    .ti-n { color:var(--muted); font-weight:600; }
+    .ti-v { color:var(--wht); font-weight:700; }
+    .ti-u { color:#10b981; font-weight:700; }
+    .ti-d { color:var(--red); font-weight:700; }
+
+    /* ─── FILTER BAR ─── */
+    .filter-bar {
+      max-width:1500px; margin:0 auto; padding:18px 24px 0;
+      display:flex; align-items:center; gap:8px; flex-wrap:wrap; position:relative; z-index:1;
+    }
+    .fl { font-size:.68rem; font-weight:700; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-right:4px; }
+    .fb {
+      font-size:.76rem; font-weight:700; padding:6px 18px; border-radius:6px;
+      border:1.5px solid; cursor:pointer; letter-spacing:.2px; transition:all .2s; background:transparent;
+    }
+    .fb-all   { color:var(--muted); border-color:var(--brd); }
+    .fb-all.on,.fb-all:hover   { background:var(--brd); color:var(--wht); }
+    .fb-eco   { color:var(--eco); border-color:rgba(59,130,246,.4); }
+    .fb-eco.on,.fb-eco:hover   { background:var(--eco); color:#fff; }
+    .fb-tec   { color:var(--tec); border-color:rgba(16,185,129,.4); }
+    .fb-tec.on,.fb-tec:hover   { background:var(--tec); color:#fff; }
+    .fb-com   { color:var(--com); border-color:rgba(245,158,11,.4); }
+    .fb-com.on,.fb-com:hover   { background:var(--com); color:#fff; }
+
+    /* count badge in filter */
+    .cnt { font-size:.6rem; background:rgba(255,255,255,.08); border-radius:10px; padding:1px 7px; margin-left:4px; }
+
+    /* ─── STATS STRIP ─── */
+    .stats {
+      max-width:1500px; margin:14px auto 0; padding:0 24px;
+      display:grid; grid-template-columns:repeat(5,1fr); gap:10px; position:relative; z-index:1;
+    }
+    .sc {
+      background:var(--s1); border:1px solid var(--brd); border-radius:9px;
+      padding:12px 16px; display:flex; align-items:center; gap:12px;
+    }
+    .sc-ico { font-size:1.35rem; width:36px; text-align:center; flex-shrink:0; }
+    .sc-lbl { font-size:.63rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px; }
+    .sc-val { font-size:1.1rem; font-weight:800; font-family:'Consolas',monospace; }
+    .sc-chg { font-size:.68rem; font-weight:700; margin-top:1px; }
+    .up  { color:#10b981; } .dn  { color:var(--red); } .wn  { color:#f59e0b; }
+
+    /* ─── MAIN GRID ─── */
+    .grid {
+      max-width:1500px; margin:18px auto 48px; padding:0 24px;
+      display:grid; grid-template-columns:repeat(3,1fr); gap:22px; position:relative; z-index:1;
+    }
+
+    /* Column */
+    .col-hdr {
+      display:flex; align-items:center; gap:10px; padding-bottom:12px;
+      border-bottom:2px solid; margin-bottom:14px;
+    }
+    .col-hdr.eco { border-color:var(--eco); }
+    .col-hdr.tec { border-color:var(--tec); }
+    .col-hdr.com { border-color:var(--com); }
+    .col-ico {
+      width:28px; height:28px; border-radius:6px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:14px;
+    }
+    .col-ico.eco { background:var(--eco-bg); }
+    .col-ico.tec { background:var(--tec-bg); }
+    .col-ico.com { background:var(--com-bg); }
+    .col-lbl { font-size:.73rem; font-weight:900; letter-spacing:1.5px; text-transform:uppercase; }
+    .col-lbl.eco { color:var(--eco); }
+    .col-lbl.tec { color:var(--tec); }
+    .col-lbl.com { color:var(--com); }
+    .col-cnt {
+      margin-left:auto; font-size:.62rem; font-weight:700; color:var(--muted);
+      background:var(--s2); border:1px solid var(--brd); border-radius:20px; padding:2px 9px;
+    }
+
+    /* ─── NEWS CARD ─── */
+    .card {
+      display:block; background:var(--s1); border:1px solid var(--brd); border-radius:10px;
+      padding:15px; margin-bottom:10px; cursor:pointer; position:relative; overflow:hidden;
+      transition:background .18s, border-color .18s, transform .15s, box-shadow .18s;
+    }
+    /* left accent bar */
+    .card::before {
+      content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px;
+    }
+    .card.eco::before { background:var(--eco); }
+    .card.tec::before { background:var(--tec); }
+    .card.com::before { background:var(--com); }
+
+    /* Hover — light red */
+    .card:hover {
+      background:var(--hover-bg); border-color:var(--red);
+      transform:translateY(-2px); box-shadow:0 8px 28px rgba(239,68,68,.12);
+    }
+    .card:hover::before { background:var(--red); }
+    .card:hover .c-title { color:#fecaca; }
+    .card:hover .c-hint  { color:var(--red); }
+    .card:hover .c-arr   { background:var(--red); border-color:var(--red); color:#fff; }
+
+    /* featured = slightly taller top border */
+    .card.feat.eco { border-top:2px solid var(--eco); }
+    .card.feat.tec { border-top:2px solid var(--tec); }
+    .card.feat.com { border-top:2px solid var(--com); }
+
+    /* card internals */
+    .c-top { display:flex; align-items:center; gap:7px; margin-bottom:9px; flex-wrap:wrap; }
+
+    /* source chip */
+    .sc-chip {
+      font-size:.6rem; font-weight:800; padding:2px 8px; border-radius:4px;
+      letter-spacing:.3px; text-transform:uppercase; white-space:nowrap; border:1px solid;
+    }
+    .sch-yf  { color:#a78bfa; border-color:rgba(167,139,250,.3); background:rgba(167,139,250,.12); }
+    .sch-cnbc{ color:#fca5a5; border-color:rgba(252,165,165,.3); background:rgba(252,165,165,.1); }
+    .sch-bl  { color:#93c5fd; border-color:rgba(147,197,253,.3); background:rgba(147,197,253,.1); }
+    .sch-ft  { color:#fdba74; border-color:rgba(253,186,116,.3); background:rgba(253,186,116,.1); }
+    .sch-rt  { color:#fcd34d; border-color:rgba(252,211,77,.3);  background:rgba(252,211,77,.08); }
+    .sch-wsj { color:#6ee7b7; border-color:rgba(110,231,183,.3); background:rgba(110,231,183,.1); }
+    .sch-ms  { color:#60a5fa; border-color:rgba(96,165,250,.3);  background:rgba(96,165,250,.1);  }
+    .sch-ax  { color:#c084fc; border-color:rgba(192,132,252,.3); background:rgba(192,132,252,.1); }
+
+    /* category chip */
+    .cc {
+      font-size:.57rem; font-weight:700; padding:2px 7px; border-radius:4px; letter-spacing:.3px;
+    }
+    .cc-eco { background:var(--eco-bg); color:var(--eco); }
+    .cc-tec { background:var(--tec-bg); color:var(--tec); }
+    .cc-com { background:var(--com-bg); color:var(--com); }
+
+    .c-time { margin-left:auto; font-size:.6rem; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+    .c-title { font-size:.9rem; font-weight:700; line-height:1.4; color:var(--wht); margin-bottom:7px; letter-spacing:-.1px; }
+    .card.feat .c-title { font-size:1rem; }
+
+    .c-desc { font-size:.76rem; color:var(--muted); line-height:1.55; margin-bottom:10px; }
+
+    .c-foot { display:flex; align-items:center; justify-content:space-between; }
+    .c-hint { font-size:.63rem; color:var(--muted); display:flex; align-items:center; gap:4px; transition:color .15s; }
+    .c-arr  {
+      width:20px; height:20px; border-radius:50%; border:1px solid var(--brd);
+      display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--muted);
+      transition:all .15s; flex-shrink:0;
+    }
+
+    /* hidden column via filter */
+    .col-wrap.hide { display:none; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background:var(--s1); border-top:1px solid var(--brd);
+      padding:18px 24px; text-align:center; font-size:.7rem; color:var(--muted);
+      position:relative; z-index:1;
+    }
+    footer a { color:#60a5fa; }
+    footer a:hover { text-decoration:underline; }
+
+    /* ─── RESPONSIVE ─── */
+    @media(max-width:1100px){ .grid{grid-template-columns:repeat(2,1fr)} .stats{grid-template-columns:repeat(3,1fr)} .src-row{display:none} }
+    @media(max-width:680px) { .grid{grid-template-columns:1fr} .stats{grid-template-columns:repeat(2,1fr)} #clk-time{font-size:1.15rem} }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header>
+  <div class="h-inner">
+
+    <div class="logo">
+      <div class="logo-box">G</div>
+      <div>
+        <div class="logo-name">Global News Infographic</div>
+        <div class="logo-sub">Yahoo Finance · CNBC · Bloomberg · FT · Reuters · WSJ</div>
+      </div>
+    </div>
+
+    <div class="src-row">
+      <span class="sb sb-yf">Yahoo Finance</span>
+      <span class="sb sb-cnbc">CNBC</span>
+      <span class="sb sb-bl">Bloomberg</span>
+      <span class="sb sb-ft">FT</span>
+      <span class="sb sb-rt">Reuters</span>
+      <span class="sb sb-wsj">WSJ</span>
+    </div>
+
+    <div class="clock-area">
+      <div class="live-pill"><div class="dot"></div>LIVE</div>
+      <div class="clk">
+        <div id="clk-time">--:--:--</div>
+        <div id="clk-date">로딩 중...</div>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ═══════════ TICKER ═══════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- ═══════════ FILTER BAR ═══════════ -->
+<div class="filter-bar">
+  <span class="fl">카테고리 :</span>
+  <button class="fb fb-all on" data-f="all">전체 <span class="cnt">30</span></button>
+  <button class="fb fb-eco"    data-f="eco">📈 경제 <span class="cnt">10</span></button>
+  <button class="fb fb-tec"    data-f="tec">💡 기술 <span class="cnt">10</span></button>
+  <button class="fb fb-com"    data-f="com">🏢 기업 <span class="cnt">10</span></button>
+</div>
+
+<!-- ═══════════ STATS STRIP ═══════════ -->
+<div class="stats">
+  <div class="sc"><div class="sc-ico">📊</div><div><div class="sc-lbl">S&amp;P 500 선물</div><div class="sc-val dn">7,412</div><div class="sc-chg dn">▼ 0.08%</div></div></div>
+  <div class="sc"><div class="sc-ico">💻</div><div><div class="sc-lbl">Nasdaq 선물</div><div class="sc-val up">29,334</div><div class="sc-chg up">▲ 0.01%</div></div></div>
+  <div class="sc"><div class="sc-ico">🏭</div><div><div class="sc-lbl">Dow 선물</div><div class="sc-val dn">49,614</div><div class="sc-chg dn">▼ 0.15%</div></div></div>
+  <div class="sc"><div class="sc-ico">📉</div><div><div class="sc-lbl">CPI 전망 (4월)</div><div class="sc-val wn">3.7%</div><div class="sc-chg wn">▲ 전월 3.3%</div></div></div>
+  <div class="sc"><div class="sc-ico">🏦</div><div><div class="sc-lbl">Fed 기준금리</div><div class="sc-val wn">3.50–3.75%</div><div class="sc-chg wn">동결 (4.29)</div></div></div>
+</div>
+
+<!-- ═══════════ MAIN GRID ═══════════ -->
+<div class="grid">
+
+  <!-- ────────── ECONOMY ────────── -->
+  <div class="col-wrap" data-col="eco">
+    <div class="col-hdr eco">
+      <div class="col-ico eco">📈</div>
+      <span class="col-lbl eco">경제</span>
+      <span class="col-cnt">10 기사</span>
+    </div>
+
+    <a class="card eco feat" href="https://finance.yahoo.com/markets/stocks/live/stock-market-today-monday-may-11-oil-rise-trump-rejects-peace-225625559.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-yf">Yahoo Finance</span><span class="cc cc-eco">경제</span><span class="c-time">05/11 오전</span></div>
+      <div class="c-title">트럼프, 이란 평화안 거부…S&amp;P·Nasdaq 선물 하락, 유가 급등</div>
+      <div class="c-desc">트럼프 대통령이 이란의 최신 협상안을 거부하면서 다우 선물 -0.2%, S&P 선물 -0.1% 하락 출발. 4월 비농업 고용 11.5만 명(예상 5.5만)이 부분 방어. 이란 해협 봉쇄 장기화 시 추가 조정 우려.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.cnbc.com/2026/05/08/stock-market-next-week-outlook-for-may-11-15-2026-.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-eco">경제</span><span class="c-time">05/08</span></div>
+      <div class="c-title">이번 주 핵심 3대 변수: CPI 발표·트럼프-시 정상회담·Nvidia 실적</div>
+      <div class="c-desc">12일 4월 CPI(예상 헤드라인 +3.7% YoY), 14~15일 미·중 정상회담, 20일 Nvidia Q2 가이던스. 세 이벤트 모두 AI·반도체 섹터를 좌우할 핵심 트리거로 지목됨.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.cnbc.com/2026/04/29/fed-interest-rate-decision-april-2026.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-eco">경제</span><span class="c-time">04/29</span></div>
+      <div class="c-title">연준, 기준금리 3.50~3.75% 3연속 동결…8대4 이례적 분열 투표</div>
+      <div class="c-desc">4월 29일 FOMC에서 금리를 만장일치가 아닌 8대4 표결로 동결. 1992년 10월 이후 처음으로 4명이 반대한 이례적 분열. 파월 의장 임기 만료로 향후 정책 불확실성 증폭.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://ts2.tech/en/stock-market-today-11-05-2026/" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-eco">경제</span><span class="c-time">05/11 오전</span></div>
+      <div class="c-title">인도 Sensex -1200P 급락…유가 급등·이란 긴장에 신흥국 패닉</div>
+      <div class="c-desc">트럼프의 이란 평화안 거부로 유가가 급등하자 인도 Sensex 지수가 1200포인트 폭락, Nifty 23,850 붕괴. 중동 리스크가 에너지 수입 의존도 높은 신흥국 증시를 직격했다.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.axios.com/2026/05/07/south-koreas-stock-rally-is-outpacing-rest-world" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-ax">Axios</span><span class="cc cc-eco">경제</span><span class="c-time">05/07</span></div>
+      <div class="c-title">한국 KOSPI, 연초 대비 +78% 세계 1위 상승률…6,300 사상 최고</div>
+      <div class="c-desc">한국 증시가 올해 전 세계 주요 시장 중 최고 상승률을 기록. AI·반도체 테마에 삼성(+111%)·SK하이닉스(+144%)가 주도. KOSPI가 사상 처음으로 6,300선을 돌파하며 신고점을 경신.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://uk.finance.yahoo.com/news/stock-market-today-sp-500-nasdaq-post-6th-weekly-win-as-chip-stocks-rally-jobs-data-boosts-sentiment-232854301.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-yf">Yahoo Finance</span><span class="cc cc-eco">경제</span><span class="c-time">05/08</span></div>
+      <div class="c-title">S&amp;P 500·Nasdaq 6주 연속 주간 상승…사상 최고 장중가 경신</div>
+      <div class="c-desc">S&amp;P 500 +0.84%(7,398), Nasdaq +1.71%(26,247)로 마감. 두 지수 모두 사상 최고 장중가를 갈아치우며 6주 연속 주간 상승. 주간 기준 Nasdaq +4.5%, S&amp;P +2.3%.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.cnbc.com/2026/05/08/iran-focus-at-trump-xi-summit-may-delay-progress-on-tariffs-rare-earths.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-eco">경제</span><span class="c-time">05/08</span></div>
+      <div class="c-title">트럼프-시진핑 5/14~15 정상회담…이란 이슈로 관세·희토류 협상 지연 우려</div>
+      <div class="c-desc">미·중 정상회담에서 이란 전쟁 대응이 최우선 의제로 올라오면서 기존 관세 협상과 희토류 접근권 논의가 후순위로 밀릴 수 있다는 분석. 회담 결과에 따라 반도체·AI 섹터 급변동 예상.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.schwab.com/learn/story/stock-market-update-open" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Schwab</span><span class="cc cc-eco">경제</span><span class="c-time">05/09</span></div>
+      <div class="c-title">4월 비농업 고용 11.5만 명…예상(5.5만)의 2배, 실업률 4.3% 유지</div>
+      <div class="c-desc">4월 고용지표가 시장 예상을 2배 이상 웃도는 11.5만 명 증가를 기록. 소매업·헬스케어가 주도. 강한 고용이 연준의 금리 인하 기대를 낮추는 역설적 압박 요인으로 작용.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.bloomberg.com/news/newsletters/2026-05-08/what-could-knock-markets-off-the-wall-of-worry" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-eco">경제</span><span class="c-time">05/08</span></div>
+      <div class="c-title">Bloomberg: "걱정의 벽" 넘는 증시…시장을 흔들 4대 리스크는?</div>
+      <div class="c-desc">이란 전쟁 장기화, CPI 재가속, 트럼프-시 회담 결렬, Nvidia 실적 쇼크가 현재 강세장을 무너뜨릴 4대 잠재 위협으로 분석. 현재 시장은 모든 악재를 소화하는 '걱정의 벽 등반' 국면.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card eco" href="https://www.heygotrade.com/en/news/weekly-economic-outlook-2026-05-11/" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-rt">Reuters</span><span class="cc cc-eco">경제</span><span class="c-time">05/11</span></div>
+      <div class="c-title">주간 경제 전망: CPI가 핵심…헤드라인 +0.6% MoM, 코어 +0.3% 예상</div>
+      <div class="c-desc">이번 주 가장 중요한 지표는 12일 발표될 4월 CPI. 컨센서스는 헤드라인 +0.6%(MoM)/+3.7%(YoY), 코어 +0.3%(MoM)/+2.7%(YoY). 예상 상회 시 연준 매파 강화로 채권 금리 급등 우려.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+  </div>
+
+  <!-- ────────── TECHNOLOGY ────────── -->
+  <div class="col-wrap" data-col="tec">
+    <div class="col-hdr tec">
+      <div class="col-ico tec">💡</div>
+      <span class="col-lbl tec">기술</span>
+      <span class="col-cnt">10 기사</span>
+    </div>
+
+    <a class="card tec feat" href="https://www.bloomberg.com/news/articles/2026-05-08/anthropic-inks-1-8-billion-computing-deal-with-akamai" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-tec">기술</span><span class="c-time">05/08</span></div>
+      <div class="c-title">Anthropic, Akamai와 18억 달러 AI 클라우드 계약…Akamai 22년 만 최대 단일일 상승 +27%</div>
+      <div class="c-desc">Anthropic이 Claude 수요 폭증에 대응, Akamai와 7년 약정 18억 달러 컴퓨팅 계약 체결. Dario Amodei CEO "1분기 연간 매출 80배 성장". Akamai 역대 최대 계약이자 CDN→AI 클라우드 피벗 선언.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.bloomberg.com/news/articles/2026-05-11/alphabet-plans-debut-yen-bond-sale-as-ai-race-accelerates" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-tec">기술</span><span class="c-time">05/11</span></div>
+      <div class="c-title">Alphabet, 엔화 채권 첫 발행 추진…AI 설비 투자 1,900억 달러로 상향</div>
+      <div class="c-desc">구글 모기업 Alphabet이 AI 경쟁 비용을 위해 처음으로 엔화 채권 발행을 추진. 올해 설비투자 목표를 기존 1,850억→1,900억 달러로 올림. AI 데이터센터 확장 경쟁에서 일본 자본 유치 전략.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.cnbc.com/2026/04/03/sakura-internet-microsoft-ai-japan-softbank-investment.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-tec">기술</span><span class="c-time">04/03</span></div>
+      <div class="c-title">Microsoft, 일본에 100억 달러 AI 투자…SoftBank·Sakura Internet과 협력</div>
+      <div class="c-desc">2026~2029년 4년간 일본에 100억 달러 투자. AI 데이터센터 확장, 사이버보안 파트너십, 2030년까지 엔지니어 100만 명 양성 목표. Sakura Internet 주가 당일 20% 급등.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.cnbc.com/2026/05/11/heres-how-artificial-intelligence-is-changing-boardrooms.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-tec">기술</span><span class="c-time">05/11</span></div>
+      <div class="c-title">AI가 C레벨 임원직 바꾼다…이사회에 '최고AI책임자(CAIO)' 속속 등장</div>
+      <div class="c-desc">IBM 보고서에 따르면 대부분의 기업이 CAIO(Chief AI Officer) 포지션을 채우기 시작했다. AI가 이사회 의사결정 구조 자체를 변형 중이며 전통적 CIO·CTO 역할과 경계가 허물어지고 있다.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.cnbc.com/2026/05/09/nvidia-embraces-ai-investor-topping-40-billion-in-equity-bets-2026.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-tec">기술</span><span class="c-time">05/09</span></div>
+      <div class="c-title">Nvidia, 투자 약정 400억 달러 돌파…IREN(21억)·Corning(32억) 이번 주만 53억</div>
+      <div class="c-desc">엔비디아가 데이터센터 운영사 IREN과 소재기업 Corning에 이번 주만 53억 달러 투자 계약 체결. 총 투자 약정이 400억 달러를 돌파하며 AI 인프라 생태계 구축 속도 가속화.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.cnbc.com/2026/05/08/wall-street-ai-chip-love-moves-from-nvidia-to-intel-amd-and-micron.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-tec">기술</span><span class="c-time">05/08</span></div>
+      <div class="c-title">월가 AI 칩 사랑, Nvidia에서 Intel·AMD·Micron으로 이동…'AI 파수꾼 교대'</div>
+      <div class="c-desc">WSJ 애플-인텔 딜 보도 이후 월가의 AI 칩 투자 흐름이 Nvidia에서 Intel·AMD·Micron으로 확산. 반도체 지수 사상 최고치 경신, Micron 첫 주당 700달러 돌파.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.bloomberg.com/news/articles/2026-05-01/meta-acquires-assured-robot-intelligence-to-help-build-humanoid-technology" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-tec">기술</span><span class="c-time">05/01</span></div>
+      <div class="c-title">Meta, 로봇 AI 스타트업 인수…휴머노이드 대규모 이니셔티브 가속</div>
+      <div class="c-desc">Meta가 로봇 전용 AI 모델 개발사 Assured Robot Intelligence를 인수. 피지컬 AI 경쟁이 LLM에서 로봇으로 확산. Apple Vision Pro·Tesla Optimus에 맞서는 메타의 하드웨어 AI 전략.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://www.bloomberg.com/news/articles/2026-05-08/-peak-euphoria-seen-as-small-companies-jump-on-the-ai-bandwagon" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-tec">기술</span><span class="c-time">05/08</span></div>
+      <div class="c-title">Bloomberg "피크 유포리아" 경고…AI 이름 변경만으로 소형주 폭등 후 급락</div>
+      <div class="c-desc">기업명에 'AI' 추가 시 주가가 단기 폭등한 후 급락하는 패턴이 반복되고 있다. 블룸버그는 이를 "정점 도취감" 신호로 분석. AIxCrypto Holdings 등 이름만 바꾼 종목들이 대표적 사례.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://finance.yahoo.com/sectors/technology/articles/layoffs-accelerate-may-2026-firms-040430218.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-yf">Yahoo Finance</span><span class="cc cc-tec">기술</span><span class="c-time">05/11</span></div>
+      <div class="c-title">AI 구조조정 2개월 연속 1위 감원 이유…Cloudflare 직원 20% 해고</div>
+      <div class="c-desc">기업들이 2개월 연속 AI를 감원의 주요 이유로 명시. Cloudflare 1100명(전체 20%), Upwork, Coinbase 등 수천 명 규모 동시 해고. Cloudflare 내부 AI 사용 3개월 새 600% 급증이 배경.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card tec" href="https://blogs.microsoft.com/on-the-issues/2026/05/07/the-state-of-global-ai-diffusion-in-2026/" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-ms">Microsoft</span><span class="cc cc-tec">기술</span><span class="c-time">05/07</span></div>
+      <div class="c-title">전 세계 AI 업무 도입률 17.8%…1분기에 1.5%p 상승, 선진·신흥국 동반 가속</div>
+      <div class="c-desc">Microsoft 글로벌 AI 확산 보고서에서 1분기 도입률이 16.3%→17.8%로 상승. 선진국과 신흥국 모두에서 도입 속도가 빨라지고 있으며 금융·의료·제조 업종이 선두를 달리고 있다.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+  </div>
+
+  <!-- ────────── COMPANY ────────── -->
+  <div class="col-wrap" data-col="com">
+    <div class="col-hdr com">
+      <div class="col-ico com">🏢</div>
+      <span class="col-lbl com">기업</span>
+      <span class="col-cnt">10 기사</span>
+    </div>
+
+    <a class="card com feat" href="https://finance.yahoo.com/markets/stocks/articles/apple-intel-reached-preliminary-chip-165558630.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-wsj">WSJ</span><span class="cc cc-com">기업</span><span class="c-time">05/08</span></div>
+      <div class="c-title">Apple·Intel, 역사적 칩 제조 계약 체결…Intel +19% 사상 최고, Apple +2%</div>
+      <div class="c-desc">WSJ 단독 보도. Apple과 Intel이 iPhone·Mac용 프로세서 일부를 Intel 파운드리에서 제조하는 예비 계약 합의. TSMC 단일 공급 탈피 전략. 미국 내 첨단 반도체 생산 부활 신호탄.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://www.ibtimes.com.au/samsung-electronics-q1-2026-record-profit-38b-ai-chips-drive-best-ever-results-path-dominance-1865733" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-com">기업</span><span class="c-time">05/07</span></div>
+      <div class="c-title">삼성전자 Q1 영업이익 57.2조 원($380억)…한국 기업 역대 최고, 전년비 +755%</div>
+      <div class="c-desc">삼성전자가 한국 기업 사상 최고 분기 실적을 달성. AI 메모리 칩 수요 폭발이 주요 동인. 시총 1조 달러를 돌파하며 아시아에서 TSMC에 이은 두 번째 조 달러 클럽 가입.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://www.cnbc.com/2026/05/08/intel-stock-apple-chip-deal.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNBC</span><span class="cc cc-com">기업</span><span class="c-time">05/08</span></div>
+      <div class="c-title">Intel, Apple 딜로 '파운드리 피벗' 완성…워싱턴 美 칩 제조 부활 전략 가속</div>
+      <div class="c-desc">Intel이 설계 중심 비즈니스에서 수탁 파운드리로의 전환을 완성. 미 정부가 추진하는 국내 첨단 반도체 생산 능력 강화 정책과 일치. Intel 주가 14~19% 급등 흐름 지속.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://www.aljazeera.com/economy/2026/4/29/us-fed-holds-rates-steady-in-powells-final-meeting-as-fed-chair" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-rt">Reuters</span><span class="cc cc-com">기업</span><span class="c-time">04/29</span></div>
+      <div class="c-title">파월, 마지막 FOMC 의장 회의에서 금리 동결 결정…연준 독립성 시험대</div>
+      <div class="c-desc">파월 Fed 의장의 임기가 만료되는 마지막 회의에서 금리를 동결. 차기 의장 인선과 연준 독립성 문제가 새로운 시장 리스크로 떠오름. 8대4 분열 투표로 내부 갈등 노출.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://fortune.com/2026/05/05/84-percent-sp-500-companies-beaten-earnings-estimates-two-words-earnings-calls-cfo/" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Fortune</span><span class="cc cc-com">기업</span><span class="c-time">05/05</span></div>
+      <div class="c-title">S&amp;P 500 기업 84% 어닝 서프라이즈…Q1 EPS 성장률 27.1%, 2021년 이후 최고</div>
+      <div class="c-desc">FactSet 기준 S&P 500 Q1 실적시즌. 84% 기업이 컨센서스 상회(5년 평균 78%). 어닝콜에서 'AI' 언급 비율 65%, 'Middle East'·'oil' 언급은 2021년 이후 최고 수준.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://finance.yahoo.com/markets/stocks/articles/hsbc-q1-2026-earnings-miss-154315108.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-yf">Yahoo Finance</span><span class="cc cc-com">기업</span><span class="c-time">05/11</span></div>
+      <div class="c-title">HSBC Q1 세전이익 94억 달러…영국 사기·중동 충당금에도 RoTE 18.7% 20년 최고</div>
+      <div class="c-desc">영국 사기 관련 특별 손실과 중동 ECL 충당금 증가로 컨센서스 소폭 미달. 그러나 자기자본이익률(RoTE)은 18.7%로 약 20년 내 최고치. 은행 NII 가이던스는 460억 달러로 상향. 주가 +1.4%.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://finance.yahoo.com/markets/stocks/articles/constellation-energys-q1-earnings-ahead-134600297.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-yf">Yahoo Finance</span><span class="cc cc-com">기업</span><span class="c-time">05/11</span></div>
+      <div class="c-title">Constellation Energy(CEG) Q1 실적 오늘 발표…매출 82억 달러, YoY +20.9% 전망</div>
+      <div class="c-desc">원자력 발전사 Constellation Energy의 Q1 2026 실적 발표가 오늘 예정. 컨센서스 매출 82.1억 달러(+20.9%). 올해 주가 -13% 부진 속에 실적이 반등 촉매가 될지 주목. AI 데이터센터 전력 공급 테마주.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://finance.yahoo.com/markets/stocks/articles/circle-q1-earnings-release-buy-161900225.html" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-yf">Yahoo Finance</span><span class="cc cc-com">기업</span><span class="c-time">05/11</span></div>
+      <div class="c-title">Circle Internet Group(CRCL) Q1 실적 오늘 발표…USDC 스테이블코인 매출 717억 달러 전망</div>
+      <div class="c-desc">USDC 스테이블코인 발행사 Circle이 Q1 실적을 오늘 발표. 컨센서스 매출 7억 1700만 달러. IPO 이후 첫 주요 실적 발표로 스테이블코인 규제 환경과 온체인 거래량 성장이 핵심 관전 포인트.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://www.cnn.com/2026/05/01/tech/pentagon-ai-anthropic" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-cnbc">CNN Business</span><span class="cc cc-com">기업</span><span class="c-time">05/01</span></div>
+      <div class="c-title">Pentagon, 빅테크 8사와 군사 AI 계약…Anthropic만 안전 가드레일 고수로 제외</div>
+      <div class="c-desc">SpaceX·OpenAI·Google·MS·Nvidia·Amazon·Oracle·Reflection이 국방부 기밀망 AI 계약 체결. Anthropic은 AI 안전 조건 포함을 고집했으나 트럼프 행정부 거부로 배제. 향후 민간 금융 시장 공략 집중.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+    <a class="card com" href="https://www.bloomberg.com/news/articles/2026-04-30/thomson-family-to-see-1-billion-payout-as-ai-hits-reuters-stock" target="_blank" rel="noopener">
+      <div class="c-top"><span class="sc-chip sch-bl">Bloomberg</span><span class="cc cc-com">기업</span><span class="c-time">04/30</span></div>
+      <div class="c-title">Thomson 가문, AI 충격으로 Reuters 주가 하락 속 10억 달러 특별 배당</div>
+      <div class="c-desc">Thomson Reuters 최대 주주 Thomson 가문이 약 10억 달러 특별 배당을 받는다. AI가 뉴스·금융데이터 사업 모델을 위협하면서 Reuters 주가가 압박받는 아이러니한 상황. 미디어 업계 AI 충격의 상징적 사례.</div>
+      <div class="c-foot"><span class="c-hint">🔗 원본 기사 보기</span><span class="c-arr">↗</span></div>
+    </a>
+
+  </div>
+</div>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer>
+  <div style="max-width:1500px;margin:0 auto">
+    데이터 출처:&nbsp;
+    <a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> ·
+    <a href="https://www.cnbc.com" target="_blank">CNBC</a> ·
+    <a href="https://www.bloomberg.com" target="_blank">Bloomberg</a> ·
+    <a href="https://www.ft.com" target="_blank">Financial Times</a> ·
+    <a href="https://www.reuters.com" target="_blank">Reuters</a> ·
+    <a href="https://www.wsj.com" target="_blank">Wall Street Journal</a>
+    &nbsp;|&nbsp; 기준일: 2026년 5월 11일 &nbsp;|&nbsp; 시세 데이터는 장 개시 전 선물 기준, 실제 거래 정보와 다를 수 있습니다.
+  </div>
+</footer>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script>
+/* ── 실시간 시계 ── */
+(function clock(){
+  function pad(n){ return String(n).padStart(2,'0'); }
+  const days = ['일','월','화','수','목','금','토'];
+  function tick(){
+    const n = new Date();
+    document.getElementById('clk-time').textContent =
+      `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+    document.getElementById('clk-date').textContent =
+      `${n.getFullYear()}년 ${pad(n.getMonth()+1)}월 ${pad(n.getDate())}일 (${days[n.getDay()]})`;
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ── 티커 ── */
+(function ticker(){
+  const data = [
+    {n:'S&P 500',v:'7,412',c:'▼ 0.08%',u:false},
+    {n:'NASDAQ', v:'29,334',c:'▲ 0.01%',u:true},
+    {n:'DOW',    v:'49,614',c:'▼ 0.15%',u:false},
+    {n:'KOSPI',  v:'6,300↑',c:'연YTD +78%',u:true},
+    {n:'INTEL',  v:'+19%',  c:'Apple 딜',u:true},
+    {n:'NVDA',   v:'$40B+', c:'투자확대',u:true},
+    {n:'AMD',    v:'$700B', c:'시총돌파',u:true},
+    {n:'AKAMAI', v:'+27%',  c:'Anthropic',u:true},
+    {n:'삼성전자',v:'$1T+',  c:'역대최고익',u:true},
+    {n:'HSBC',   v:'+1.4%', c:'Q1 실적',u:true},
+    {n:'CPI(예)', v:'3.7%', c:'▲3.3%→',u:false},
+    {n:'FED',    v:'3.5-3.75%',c:'동결',u:false},
+    {n:'WTI',    v:'↑',     c:'이란리스크',u:false},
+    {n:'비농업',  v:'11.5만', c:'예상2배',u:true},
+    {n:'실업률',  v:'4.3%',  c:'유지',u:true},
+  ];
+  let html = '';
+  for(let r=0;r<2;r++) data.forEach(d=>{
+    html += `<div class="ti"><span class="ti-n">${d.n}</span><span class="ti-v">${d.v}</span><span class="${d.u?'ti-u':'ti-d'}">${d.c}</span></div>`;
+  });
+  document.getElementById('ticker').innerHTML = html;
+})();
+
+/* ── 카테고리 필터 ── */
+(function filter(){
+  const btns = document.querySelectorAll('.fb');
+  const cols  = document.querySelectorAll('.col-wrap');
+  btns.forEach(b => b.addEventListener('click', ()=>{
+    btns.forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const f = b.dataset.f;
+    cols.forEach(c => {
+      c.classList.toggle('hide', f !== 'all' && c.dataset.col !== f);
+    });
+  }));
+})();
+</script>
+</body>
+</html>

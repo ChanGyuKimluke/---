@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 안전운전 캠페인 | 한국도로공사</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #002060;
+      --blue:   #003087;
+      --sky:    #0055b3;
+      --accent: #c8102e;
+      --light:  #f2f5fb;
+      --white:  #ffffff;
+      --gray:   #6b7a99;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--light);
+      color: #1a2540;
+    }
+
+    /* ── 전체 레이아웃 ── */
+    .page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    /* ── 헤더 ── */
+    header {
+      background: var(--navy);
+      padding: 18px 48px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-mark {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-size: 20px; font-weight: 900;
+      color: var(--navy); line-height: 1;
+      flex-shrink: 0;
+    }
+    .logo-text { color: var(--white); }
+    .logo-text strong { font-size: 15px; font-weight: 700; display: block; }
+    .logo-text span   { font-size: 11px; font-weight: 300; opacity: .7; letter-spacing: .08em; }
+    .header-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: var(--navy);
+      font-size: 11px; font-weight: 700;
+      padding: 5px 14px; border-radius: 20px;
+      letter-spacing: .06em;
+    }
+    .header-date {
+      font-size: 12px; font-weight: 400;
+      color: rgba(255,255,255,.6);
+      margin-left: 16px;
+      letter-spacing: .04em;
+    }
+
+    /* ── 히어로 ── */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 60%, var(--sky) 100%);
+      padding: 64px 48px 56px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,.15);
+      color: rgba(255,255,255,.9);
+      font-size: 12px; font-weight: 500;
+      padding: 6px 18px; border-radius: 20px;
+      letter-spacing: .1em; margin-bottom: 24px;
+      border: 1px solid rgba(255,255,255,.25);
+    }
+    .hero-slogan {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+      margin-bottom: 10px;
+    }
+    .hero-slogan em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero-sub {
+      font-size: 15px; font-weight: 300;
+      color: rgba(255,255,255,.75);
+      margin-top: 14px;
+      letter-spacing: .04em;
+    }
+    .hero-divider {
+      width: 48px; height: 3px;
+      background: var(--accent);
+      margin: 28px auto 0;
+      border-radius: 2px;
+    }
+
+    /* ── 본문 ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 32px;
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* ── 핵심 메시지 ── */
+    .section-label {
+      font-size: 11px; font-weight: 700;
+      color: var(--blue); letter-spacing: .15em;
+      text-transform: uppercase; margin-bottom: 20px;
+    }
+    .messages { display: flex; flex-direction: column; gap: 20px; }
+
+    .msg-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 28px 28px 28px 24px;
+      display: flex; gap: 20px; align-items: flex-start;
+      box-shadow: 0 2px 16px rgba(11,45,110,.07);
+      border-left: 5px solid var(--blue);
+      transition: transform .18s, box-shadow .18s;
+    }
+    .msg-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(11,45,110,.13);
+    }
+    .msg-card:nth-child(2) { border-left-color: var(--sky); }
+    .msg-card:nth-child(3) { border-left-color: #c8102e; }
+
+    .msg-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 22px;
+    }
+    .msg-card:nth-child(1) .msg-icon { background: #dde8f5; }
+    .msg-card:nth-child(2) .msg-icon { background: #ddeaf8; }
+    .msg-card:nth-child(3) .msg-icon { background: #fde8eb; }
+
+    .msg-title {
+      font-size: 16px; font-weight: 700;
+      color: var(--navy); margin-bottom: 6px;
+    }
+    .msg-desc {
+      font-size: 13.5px; font-weight: 300;
+      color: var(--gray); line-height: 1.7;
+    }
+
+    /* ── 사이드 패널 ── */
+    .side { display: flex; flex-direction: column; gap: 24px; }
+
+    .info-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 16px rgba(11,45,110,.07);
+    }
+    .info-card .section-label { margin-bottom: 16px; }
+
+    .period-badge {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    .period-badge .dates {
+      font-size: 18px; font-weight: 700; letter-spacing: -.01em;
+    }
+    .period-badge .duration {
+      font-size: 12px; font-weight: 300;
+      opacity: .7; margin-top: 4px;
+    }
+    .period-note {
+      font-size: 12px; color: var(--gray);
+      line-height: 1.6; padding-left: 4px;
+    }
+    .period-note li { list-style: none; padding-left: 14px; position: relative; }
+    .period-note li::before {
+      content: '·';
+      position: absolute; left: 0;
+      font-weight: 700; color: var(--blue);
+    }
+
+    /* ── QR 카드 ── */
+    .qr-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .qr-box {
+      width: 160px; height: 160px;
+      border: 2px dashed #c5d3e8;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--light);
+      color: #9aa8c0;
+      font-size: 12px; font-weight: 500;
+      text-align: center; line-height: 1.6;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .qr-box:hover { border-color: var(--blue); background: #e6edf8; }
+    .qr-box span { display: block; font-size: 32px; margin-bottom: 6px; }
+    .qr-caption {
+      font-size: 12px; color: var(--gray);
+      text-align: center; line-height: 1.6;
+    }
+
+    /* ── 푸터 ── */
+    footer {
+      background: var(--navy);
+      padding: 22px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+    }
+    footer p { font-size: 12px; color: rgba(255,255,255,.5); }
+    .footer-tag {
+      font-size: 11px; font-weight: 700;
+      color: var(--accent); letter-spacing: .08em;
+    }
+
+    /* ── 반응형 ── */
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; padding: 36px 20px; }
+      header, footer { padding: 16px 20px; }
+      .hero { padding: 48px 24px 40px; }
+      .hero-slogan { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- 헤더 -->
+  <header>
+    <div class="logo-mark">도</div>
+    <div class="logo-text">
+      <strong>한국도로공사</strong>
+      <span>Korea Expressway Corporation</span>
+    </div>
+    <div class="header-badge">2026 SAFETY DRIVE</div>
+    <span class="header-date">2026. 05. 12</span>
+  </header>
+
+  <!-- 히어로 -->
+  <section class="hero">
+    <div class="hero-eyebrow">사내 안전운전 캠페인</div>
+    <h1 class="hero-slogan">
+      오늘도 무사히, <em>집에 가자</em>
+    </h1>
+    <p class="hero-sub">우리 모두의 안전한 귀가 — 도로 위 한 사람의 선택이 모두를 지킵니다</p>
+    <div class="hero-divider"></div>
+  </section>
+
+  <!-- 본문 -->
+  <main>
+
+    <!-- 핵심 메시지 -->
+    <section>
+      <p class="section-label">핵심 메시지 &nbsp;·&nbsp; <span style="color:var(--accent);">[○○부서]</span></p>
+      <div class="messages">
+
+        <div class="msg-card">
+          <div class="msg-icon">🚦</div>
+          <div>
+            <p class="msg-title">제한속도 준수 — 10km/h 낮추면 사망사고 30% 줄어듭니다</p>
+            <p class="msg-desc">과속은 사고 발생 확률뿐 아니라 충격량을 기하급수적으로 높입니다.
+              속도를 10km/h 낮추는 작은 습관이 동료와 가족의 생명을 지킵니다.</p>
+          </div>
+        </div>
+
+        <div class="msg-card">
+          <div class="msg-icon">📵</div>
+          <div>
+            <p class="msg-title">운전 중 휴대폰 금지 — 2초의 시선 이탈이 50m 무방비 주행</p>
+            <p class="msg-desc">시속 100km 주행 시 2초면 약 56m를 눈 감고 달리는 것과 같습니다.
+              업무 연락은 반드시 안전한 장소에 정차 후 처리하세요.</p>
+          </div>
+        </div>
+
+        <div class="msg-card">
+          <div class="msg-icon">😴</div>
+          <div>
+            <p class="msg-title">졸음운전 즉시 정차 — 피로는 음주만큼 위험합니다</p>
+            <p class="msg-desc">졸음은 의지로 버틸 수 없습니다. 눈꺼풀이 무거우면 가장 가까운
+              졸음쉼터 또는 휴게소에 즉시 정차하고 15~20분 수면 후 출발하세요.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 사이드 패널 -->
+    <aside class="side">
+
+      <!-- 캠페인 기간 -->
+      <div class="info-card">
+        <p class="section-label">캠페인 기간</p>
+        <div class="period-badge">
+          <p class="dates">2026. 04. 01<br>~ 2026. 06. 30</p>
+          <p class="duration">91일간 · 전사 동시 시행</p>
+        </div>
+        <ul class="period-note">
+          <li>전국 본·지사 전 임직원 대상</li>
+          <li>매월 마지막 주 금요일 안전점검의 날 운영</li>
+          <li>우수 참여자 분기별 포상 (팀·개인)</li>
+        </ul>
+      </div>
+
+      <!-- QR 코드 -->
+      <div class="info-card">
+        <p class="section-label">캠페인 참여 · 서약</p>
+        <div class="qr-wrap">
+          <div class="qr-box">
+            <span>⬛</span>
+            QR 코드<br>자리
+          </div>
+          <p class="qr-caption">
+            QR을 스캔하면<br>안전운전 서약서 작성 &amp;<br>캠페인 참여 등록이 완료됩니다
+          </p>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- 푸터 -->
+  <footer>
+    <p>ⓒ 2026 한국도로공사 | 안전은 선택이 아닌 의무입니다</p>
+    <span class="footer-tag">#SafeDrive2026</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FT News Digest — 2026년 5월 11일</title>
+  <style>
+    :root {
+      --ft-pink: #FFF1E5;
+      --ft-salmon: #F2DFCE;
+      --ft-dark: #1A1A1A;
+      --ft-gray: #505050;
+      --ft-mid: #8C8C8C;
+      --ft-border: #CCC0B3;
+      --ft-red: #CC0000;
+      --ft-blue: #0F5499;
+      --ft-companies: #0F5499;
+      --ft-tech: #006D5B;
+      --ft-markets: #8B0000;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--ft-pink);
+      font-family: 'Georgia', 'Times New Roman', serif;
+      color: var(--ft-dark);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--ft-dark);
+      color: #fff;
+      padding: 0 24px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0 10px;
+      border-bottom: 1px solid #444;
+    }
+
+    .ft-logo {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: #FFF1E5;
+      font-family: 'Georgia', serif;
+    }
+
+    .ft-logo span {
+      background: #FFF1E5;
+      color: #1A1A1A;
+      padding: 2px 8px;
+      margin-right: 6px;
+      font-size: 1.8rem;
+    }
+
+    .header-meta {
+      font-family: Arial, sans-serif;
+      font-size: 0.78rem;
+      color: #aaa;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .header-meta strong { color: #FFF1E5; }
+
+    nav {
+      display: flex;
+      gap: 0;
+      padding: 0;
+      overflow-x: auto;
+    }
+
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      font-family: Arial, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      letter-spacing: 0.3px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    nav a:hover, nav a.active { color: #FFF1E5; border-bottom-color: #FFF1E5; }
+    nav a.tab-companies.active { border-bottom-color: #6EB7FF; color: #6EB7FF; }
+    nav a.tab-tech.active     { border-bottom-color: #4CD4B0; color: #4CD4B0; }
+    nav a.tab-markets.active  { border-bottom-color: #FF9999; color: #FF9999; }
+
+    /* ── Layout ── */
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 16px; }
+
+    .ticker-bar {
+      background: var(--ft-dark);
+      color: #4CD4B0;
+      font-family: Arial, sans-serif;
+      font-size: 0.75rem;
+      padding: 6px 24px;
+      display: flex;
+      gap: 32px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .ticker-item { display: flex; gap: 8px; }
+    .ticker-item .name { color: #aaa; }
+    .ticker-item .val { font-weight: 700; }
+    .ticker-item .chg.up   { color: #4CD4B0; }
+    .ticker-item .chg.down { color: #FF6B6B; }
+
+    /* ── Section tabs ── */
+    .section-controls {
+      display: flex;
+      gap: 8px;
+      padding: 20px 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: Arial, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 20px;
+      border: 2px solid;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 2px;
+      letter-spacing: 0.4px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.companies { border-color: var(--ft-companies); color: var(--ft-companies); }
+    .tab-btn.companies.active, .tab-btn.companies:hover { background: var(--ft-companies); color: #fff; }
+    .tab-btn.tech      { border-color: var(--ft-tech);      color: var(--ft-tech); }
+    .tab-btn.tech.active, .tab-btn.tech:hover { background: var(--ft-tech); color: #fff; }
+    .tab-btn.markets   { border-color: var(--ft-markets);   color: var(--ft-markets); }
+    .tab-btn.markets.active, .tab-btn.markets:hover { background: var(--ft-markets); color: #fff; }
+    .tab-btn.all       { border-color: #555; color: #555; }
+    .tab-btn.all.active, .tab-btn.all:hover { background: #555; color: #fff; }
+
+    /* ── Sections ── */
+    .section-panel { display: none; }
+    .section-panel.visible { display: block; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 0 10px;
+      border-bottom: 3px solid;
+      margin-bottom: 20px;
+    }
+
+    .section-header.companies { border-color: var(--ft-companies); }
+    .section-header.tech      { border-color: var(--ft-tech); }
+    .section-header.markets   { border-color: var(--ft-markets); }
+
+    .section-label {
+      font-family: Arial, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      color: #fff;
+      border-radius: 2px;
+    }
+
+    .section-label.companies { background: var(--ft-companies); }
+    .section-label.tech      { background: var(--ft-tech); }
+    .section-label.markets   { background: var(--ft-markets); }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--ft-gray);
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Article Grid ── */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+
+    .article-card {
+      padding: 16px;
+      border-right: 1px solid var(--ft-border);
+      border-bottom: 1px solid var(--ft-border);
+      background: var(--ft-pink);
+      transition: background 0.15s;
+    }
+
+    .article-card:hover { background: var(--ft-salmon); }
+    .article-card:nth-child(3n) { border-right: none; }
+
+    .article-card.featured {
+      grid-column: span 2;
+      border-right: 1px solid var(--ft-border);
+    }
+
+    .article-tag {
+      font-family: Arial, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .tag-companies { color: var(--ft-companies); }
+    .tag-tech      { color: var(--ft-tech); }
+    .tag-markets   { color: var(--ft-markets); }
+
+    .article-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      color: var(--ft-dark);
+      font-family: 'Georgia', serif;
+    }
+
+    .article-card.featured .article-title { font-size: 1.4rem; }
+
+    .article-summary {
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: var(--ft-gray);
+      margin-bottom: 12px;
+      font-family: Arial, sans-serif;
+    }
+
+    .article-meta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      font-size: 0.72rem;
+      color: var(--ft-mid);
+    }
+
+    .article-meta .source {
+      font-weight: 700;
+      color: var(--ft-dark);
+    }
+
+    .article-meta .dot { color: var(--ft-border); }
+
+    /* ── Market Data Cards ── */
+    .market-data {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .market-card {
+      background: #fff;
+      border: 1px solid var(--ft-border);
+      border-top: 3px solid var(--ft-markets);
+      padding: 14px 16px;
+    }
+
+    .market-card .index-name {
+      font-family: Arial, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--ft-mid);
+      margin-bottom: 6px;
+    }
+
+    .market-card .index-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: Arial, sans-serif;
+      color: var(--ft-dark);
+    }
+
+    .market-card .index-chg {
+      font-family: Arial, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .up   { color: #007A4D; }
+    .down { color: #CC0000; }
+
+    /* ── All view ── */
+    .all-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+
+    .all-column h2 {
+      font-family: Arial, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .all-column.companies h2 { background: var(--ft-companies); }
+    .all-column.tech      h2 { background: var(--ft-tech); }
+    .all-column.markets   h2 { background: var(--ft-markets); }
+
+    .all-column .mini-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--ft-border);
+    }
+
+    .all-column .mini-card:last-child { border-bottom: none; }
+
+    .mini-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 5px;
+      font-family: 'Georgia', serif;
+      color: var(--ft-dark);
+    }
+
+    .mini-summary {
+      font-size: 0.8rem;
+      color: var(--ft-gray);
+      line-height: 1.45;
+      font-family: Arial, sans-serif;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--ft-dark);
+      color: #aaa;
+      font-family: Arial, sans-serif;
+      font-size: 0.75rem;
+      padding: 20px 24px;
+      margin-top: 40px;
+      line-height: 1.7;
+    }
+
+    footer strong { color: #FFF1E5; }
+
+    .disclaimer {
+      background: var(--ft-salmon);
+      border-left: 4px solid var(--ft-border);
+      padding: 12px 16px;
+      margin: 20px 0;
+      font-family: Arial, sans-serif;
+      font-size: 0.78rem;
+      color: var(--ft-gray);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 900px) {
+      .articles-grid { grid-template-columns: 1fr 1fr; }
+      .article-card.featured { grid-column: span 2; }
+      .market-data { grid-template-columns: repeat(2, 1fr); }
+      .all-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .articles-grid { grid-template-columns: 1fr; }
+      .article-card.featured { grid-column: span 1; }
+      .market-data { grid-template-columns: repeat(2, 1fr); }
+      .ft-logo { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="header-top container">
+    <div class="ft-logo"><span>FT</span> Financial Times</div>
+    <div class="header-meta">
+      <strong>뉴스 다이제스트</strong><br />
+      2026년 5월 11일 (월) · Companies · Tech · Markets
+    </div>
+  </div>
+  <nav class="container">
+    <a href="#" class="tab-link tab-companies" data-tab="companies">Companies</a>
+    <a href="#" class="tab-link tab-tech" data-tab="tech">Technology</a>
+    <a href="#" class="tab-link tab-markets" data-tab="markets">Markets</a>
+    <a href="#" class="tab-link" data-tab="all">전체 보기</a>
+  </nav>
+</header>
+
+<!-- ══════════ TICKER ══════════ -->
+<div class="ticker-bar">
+  <div class="ticker-item"><span class="name">S&P 500</span><span class="val">7,412.75</span><span class="chg down">▼ 0.08%</span></div>
+  <div class="ticker-item"><span class="name">NASDAQ</span><span class="val">29,334.25</span><span class="chg up">▲ 0.01%</span></div>
+  <div class="ticker-item"><span class="name">DOW</span><span class="val">49,614.00</span><span class="chg down">▼ 0.15%</span></div>
+  <div class="ticker-item"><span class="name">INTC</span><span class="val">+14%</span><span class="chg up">▲ Apple 칩 딜</span></div>
+  <div class="ticker-item"><span class="name">NVDA</span><span class="val">$40B+</span><span class="chg up">▲ 투자 확대</span></div>
+  <div class="ticker-item"><span class="name">AMD</span><span class="val">$700B</span><span class="chg up">▲ 시총 돌파</span></div>
+  <div class="ticker-item"><span class="name">WTI</span><span class="val">모니터링</span><span class="chg down">▼ 이란 이슈</span></div>
+</div>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="container">
+
+  <div class="section-controls">
+    <button class="tab-btn all active" data-tab="all">전체 보기</button>
+    <button class="tab-btn companies" data-tab="companies">Companies</button>
+    <button class="tab-btn tech" data-tab="tech">Technology</button>
+    <button class="tab-btn markets" data-tab="markets">Markets</button>
+  </div>
+
+  <!-- ───── ALL VIEW ───── -->
+  <div class="section-panel visible" id="panel-all">
+    <div class="disclaimer">
+      ※ 이 페이지는 2026년 5월 11일 기준 Financial Times의 Companies, Technology, Markets 섹션 주요 뉴스를 정리한 다이제스트입니다.
+      원문 기사는 <strong>ft.com</strong>에서 확인하세요 (구독 필요).
+    </div>
+    <div class="all-grid">
+
+      <!-- Companies Column -->
+      <div class="all-column companies">
+        <h2>Companies</h2>
+
+        <div class="mini-card">
+          <div class="mini-title">Apple·Intel, 칩 제조 예비 계약 체결</div>
+          <div class="mini-summary">WSJ 보도에 따르면 Apple과 Intel이 iPhone·Mac용 프로세서 일부를 Intel 파운드리에서 제조하는 예비 계약에 합의했다. TSMC 의존도를 낮추기 위한 공급망 다변화 전략의 일환이다. Intel 주가는 발표 직후 19% 급등했고 장중 최고치를 경신했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">Disney, 스트리밍·테마파크 호조로 주가 5% 상승</div>
+          <div class="mini-summary">디즈니는 회계연도 2분기 매출이 애널리스트 예상치를 초과했다. 스트리밍 사업과 테마파크 부문이 강세를 보였으며 구독자 수 증가도 견조한 흐름을 유지했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">AMD, Q2 매출 가이던스 $112억…예상치 크게 상회</div>
+          <div class="mini-summary">AMD는 2분기 매출 가이던스를 약 112억 달러로 제시해 시장 예상 105억 달러를 훌쩍 넘었다. 발표 후 주가는 20% 급등하며 시가총액이 처음으로 7000억 달러를 돌파했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">Wendy's, 中 1000개점 프랜차이즈 계약 발표</div>
+          <div class="mini-summary">웬디스는 1분기 실적이 시장 예상을 상회하고, 중국에 최대 1000개 레스토랑을 출점하는 프랜차이즈 계약을 체결했다고 발표했다. 주가는 5% 상승했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">S&P 500 Q1 순익 27.1% 증가…2021년 이후 최고</div>
+          <div class="mini-summary">FactSet 기준 S&P 500 기업들의 Q1 2026 순이익 성장률은 27.1%로, 2021년 4분기 이후 가장 높은 수준을 기록했다. 보고 기업의 85%가 컨센서스를 상회했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">Magnificent 7, 여타 493개 기업 대비 순익 40%p 아웃퍼폼</div>
+          <div class="mini-summary">빅테크 7개사(애플·마이크로소프트·알파벳·아마존·메타·엔비디아·테슬라)의 이익 성장률이 S&P 500 나머지 493개 기업보다 40%포인트 이상 앞서는 것으로 나타났다.</div>
+        </div>
+      </div>
+
+      <!-- Tech Column -->
+      <div class="all-column tech">
+        <h2>Technology</h2>
+
+        <div class="mini-card">
+          <div class="mini-title">Pentagon, 빅테크 8개사와 AI 군사 계약 체결…Anthropic 제외</div>
+          <div class="mini-summary">미 국방부가 SpaceX, OpenAI, Google, Microsoft, Nvidia, Amazon, Oracle, Reflection과 기밀 네트워크에 AI 도구를 공급하는 계약을 체결했다. Anthropic은 AI 안전 가이드라인 포함 요구로 협상이 결렬돼 제외됐다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">Nvidia, 데이터센터 등에 $400억 투자 포트폴리오 구성</div>
+          <div class="mini-summary">엔비디아가 올해 들어 공격적인 투자를 이어가며 총 400억 달러 이상의 투자 약정을 확보했다. 이번 주에만 IREN(21억 달러)과 Corning(32억 달러)과의 계약을 각각 체결했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">AI 구조조정 가속…Cloudflare 직원 20% 감원</div>
+          <div class="mini-summary">클라우드플레어는 전 세계 직원의 약 20%에 해당하는 1100명 이상을 감원한다고 밝혔다. 사내 AI 사용량이 3개월 새 600% 증가한 데 따른 업무 재편이 배경이다. Upwork, Coinbase 등도 수천 명 규모의 구조조정을 단행했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">Anthropic, 금융 특화 AI 에이전트 공개</div>
+          <div class="mini-summary">Anthropic은 투자 피치북 작성, 신용 메모 초안 생성 등 금융 업무에 특화된 AI 에이전트를 발표했다. 기존 군사 계약에서 배제된 가운데 민간 금융 시장 공략을 강화하는 행보다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">AI 업무 도입률, 전 세계 생산가능인구의 17.8%로 상승</div>
+          <div class="mini-summary">2026년 1분기 전 세계 AI 업무 도입률이 16.3%에서 17.8%로 1.5%포인트 상승했다. Microsoft 분석에 따르면 도입 속도는 선진국과 신흥국 모두에서 가속화되고 있다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">AI가 일자리 '대체'가 아닌 '재편'…CNN 분석</div>
+          <div class="mini-summary">AI로 인한 고용 변화는 단순 직업 소멸이 아닌 업무 내용 변화의 형태로 나타나고 있다는 분석이 제기됐다. 특히 반복 업무 자동화가 고숙련 업무로의 재배치를 촉진하는 구조다.</div>
+        </div>
+      </div>
+
+      <!-- Markets Column -->
+      <div class="all-column markets">
+        <h2>Markets</h2>
+
+        <div class="mini-card">
+          <div class="mini-title">S&P 500 선물 7,412·Nasdaq 선물 29,334…6주 연속 상승 후 숨 고르기</div>
+          <div class="mini-summary">지난주 S&P 500은 0.84% 올라 7,398.93을 기록하고, Nasdaq은 1.71% 상승해 26,247.08에 마감했다. 양 지수 모두 사상 최고 장중가를 경신하며 6주 연속 주간 상승을 기록했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">4월 고용, 예상치 상회…실업률 4.3% 유지</div>
+          <div class="mini-summary">4월 비농업 신규 고용이 시장 예상을 웃돌았다. 소매업과 헬스케어가 고용을 주도했고 실업률은 4.3%로 유지됐다. 이 호조 데이터가 지난주 증시 랠리의 주요 촉매제로 작용했다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">미 무역법원, 트럼프 10% 관세 '부당' 판결</div>
+          <div class="mini-summary">미 무역법원이 트럼프 행정부의 10% 전 세계 일괄 관세가 1972년 무역법에 근거가 없다고 판결했다. 이에 따라 예상 관세 수입과 미국 재정에 대한 불확실성이 커지고 있다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">이란 유조선 봉쇄 돌파 시도…원유 시장 변동성 주시</div>
+          <div class="mini-summary">미 해군 전투기가 이란 국적 유조선의 해상 봉쇄 돌파를 저지했다. 중동 지정학 리스크가 고조되면서 원유 가격과 글로벌 공급망 불안이 투자 심리에 영향을 미치고 있다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">반도체·메모리주, 시총 $4000억 증가…AI 수요 기대감</div>
+          <div class="mini-summary">Micron이 처음으로 주당 700달러를 돌파했고 AMD도 시가총액 7000억 달러를 넘겼다. 주간 기준 주요 반도체주 시가총액 합산은 4000억 달러 이상 증가했다. AI 인프라 투자 수요 증가가 배경이다.</div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">이번 주 주요 일정: CPI·Constellation Energy 실적</div>
+          <div class="mini-summary">이번 주 시장은 CPI 물가 지표 발표와 Constellation Energy(CEG), Circle Internet Group(CRCL) 등 220여 개 기업 실적 발표를 주목하고 있다. 이란 관련 외교 동향도 핵심 변수다.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ───── COMPANIES PANEL ───── -->
+  <div class="section-panel" id="panel-companies">
+    <div class="section-header companies">
+      <span class="section-label companies">Companies</span>
+      <span class="section-title">2026년 5월 11일 — 주요 기업 뉴스</span>
+    </div>
+    <div class="articles-grid">
+
+      <div class="article-card featured">
+        <div class="article-tag tag-companies">단독 · 칩 산업</div>
+        <div class="article-title">Apple과 Intel, 역사적 칩 제조 계약 체결…TSMC 의존 탈피 가속</div>
+        <div class="article-summary">
+          월스트리트저널 보도에 따르면 Apple과 Intel이 iPhone 및 Mac용 프로세서 일부를 Intel 파운드리에서 생산하는 예비 계약에 합의했다. Apple의 CEO 팀 쿡은 지난 실적 발표에서 iPhone 17 모델이 TSMC의 A19 칩 공급 부족으로 제약을 받았다고 밝힌 바 있으며, 이번 계약은 공급망 다변화의 핵심 행보로 평가된다. Intel 주가는 최대 19% 급등해 사상 최고치를 기록했고 Apple 주가도 약 2% 상승했다.
+        </div>
+        <div class="article-meta">
+          <span class="source">Financial Times</span><span class="dot">·</span>
+          <span>2026년 5월 8일 보도</span><span class="dot">·</span>
+          <span>출처: WSJ, 9to5Mac, Tom's Hardware</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-companies">실적</div>
+        <div class="article-title">Disney, 스트리밍·테마파크 호조로 주가 5% 급등</div>
+        <div class="article-summary">2분기 매출이 애널리스트 기대치를 초과하며 주가가 5% 올랐다. 스트리밍 구독자 수와 테마파크 방문객 모두 견조한 흐름을 이어갔다.</div>
+        <div class="article-meta">
+          <span class="source">FT / CNBC</span><span class="dot">·</span><span>실적 시즌</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-companies">실적</div>
+        <div class="article-title">AMD 시총 7000억 달러 첫 돌파…Q2 가이던스 '깜짝'</div>
+        <div class="article-summary">AMD가 Q2 매출 가이던스로 약 112억 달러(±3억 달러)를 제시해 시장 예상 105억 달러를 크게 웃돌았다. 주가는 발표 후 20% 급등했다.</div>
+        <div class="article-meta">
+          <span class="source">FT / Yahoo Finance</span><span class="dot">·</span><span>실적 시즌</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-companies">글로벌 확장</div>
+        <div class="article-title">Wendy's, 중국 1000개 점포 프랜차이즈 계약 체결</div>
+        <div class="article-summary">웬디스가 중국에 최대 1000개 레스토랑을 출점하는 프랜차이즈 계약을 맺고, 1분기 실적도 시장 기대치를 상회했다. 주가는 5% 상승했다.</div>
+        <div class="article-meta">
+          <span class="source">FT / CNBC</span><span class="dot">·</span><span>글로벌 전략</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-companies">실적 시즌</div>
+        <div class="article-title">S&P 500 Q1 순익 성장률 27.1%…2021년 이후 최고치</div>
+        <div class="article-summary">FactSet에 따르면 S&P 500 Q1 2026 순이익 성장률이 27.1%로 2021년 4분기 이후 가장 높다. 보고 기업의 약 85%가 컨센서스를 상회했으며 긍정적 어닝 서프라이즈 규모도 평균 19%에 달한다.</div>
+        <div class="article-meta">
+          <span class="source">FactSet</span><span class="dot">·</span><span>2026년 5월 1일</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-companies">빅테크</div>
+        <div class="article-title">Magnificent 7, 나머지 493개사보다 순익 40%p 앞서</div>
+        <div class="article-summary">빅7 기업들의 이익 성장이 S&P 500 내 다른 493개 기업을 40%포인트 이상 앞질러 시장 내 집중도가 더욱 심화되고 있다.</div>
+        <div class="article-meta">
+          <span class="source">Financial Times</span><span class="dot">·</span><span>분석</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ───── TECH PANEL ───── -->
+  <div class="section-panel" id="panel-tech">
+    <div class="section-header tech">
+      <span class="section-label tech">Technology</span>
+      <span class="section-title">2026년 5월 11일 — 주요 테크 뉴스</span>
+    </div>
+    <div class="articles-grid">
+
+      <div class="article-card featured">
+        <div class="article-tag tag-tech">국방 · AI</div>
+        <div class="article-title">Pentagon, 빅테크 8개사와 AI 군사 계약…Anthropic만 제외</div>
+        <div class="article-summary">
+          미 국방부가 SpaceX, OpenAI, Google, Microsoft, Nvidia, Amazon AWS, Oracle, Reflection과 기밀 네트워크에 AI 도구를 공급하는 계약을 체결했다. Anthropic은 AI 안전 가드레일 포함을 고수했으나 트럼프 행정부가 거부하면서 리스트에서 제외됐다. 이번 계약은 군사 AI 도입을 전면 가속화하는 신호탄으로 분석된다.
+        </div>
+        <div class="article-meta">
+          <span class="source">CNN Business</span><span class="dot">·</span>
+          <span>2026년 5월 1일</span><span class="dot">·</span>
+          <span>국방부 공식 발표</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-tech">투자</div>
+        <div class="article-title">Nvidia, 400억 달러 투자 포트폴리오…이번 주만 53억 달러</div>
+        <div class="article-summary">엔비디아가 데이터센터 IREN(21억 달러)과 소재기업 Corning(32억 달러)에 잇따라 투자 계약을 체결했다. 총 투자 약정 규모는 400억 달러를 돌파했다.</div>
+        <div class="article-meta">
+          <span class="source">CNBC</span><span class="dot">·</span><span>2026년 5월 9일</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-tech">인력</div>
+        <div class="article-title">AI 구조조정 가속…Cloudflare 직원 20% 감원</div>
+        <div class="article-summary">클라우드플레어가 전체 직원의 20%(1100명 이상)를 감원한다고 발표했다. 3개월 새 내부 AI 사용이 600% 증가한 결과다. Upwork, Coinbase 등도 수천 명 규모의 감원을 발표했다.</div>
+        <div class="article-meta">
+          <span class="source">Yahoo Finance</span><span class="dot">·</span><span>2026년 5월</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-tech">AI 스타트업</div>
+        <div class="article-title">Anthropic, 금융 특화 AI 에이전트 공개…피치북·신용 메모 자동화</div>
+        <div class="article-summary">Anthropic이 투자 피치북 작성, 신용 메모 생성 등 금융 기관 업무에 특화된 AI 에이전트를 출시했다. Pentagon 계약 제외 이후 민간 금융 시장으로 사업 방향을 강화하는 모양새다.</div>
+        <div class="article-meta">
+          <span class="source">Financial Times</span><span class="dot">·</span><span>분석</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-tech">AI 도입</div>
+        <div class="article-title">전 세계 AI 업무 도입률 17.8%…1분기에 1.5%p 상승</div>
+        <div class="article-summary">Microsoft 데이터에 따르면 2026년 1분기 생산가능인구 중 AI를 업무에 사용하는 비율이 17.8%로 올랐다. 선진국과 신흥국 모두에서 도입 속도가 빨라지고 있다.</div>
+        <div class="article-meta">
+          <span class="source">Microsoft On the Issues</span><span class="dot">·</span><span>2026년 5월 7일</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-tech">노동 시장</div>
+        <div class="article-title">AI는 일자리를 '없애는' 게 아니라 '재편'한다</div>
+        <div class="article-summary">CNN 분석에 따르면 AI 도입은 특정 직업을 소멸시키기보다 업무 내용을 바꾸는 방식으로 진행되고 있다. 반복 업무 자동화가 고숙련 업무 전환을 촉진하는 구조다.</div>
+        <div class="article-meta">
+          <span class="source">CNN Business</span><span class="dot">·</span><span>2026년 5월 10일</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ───── MARKETS PANEL ───── -->
+  <div class="section-panel" id="panel-markets">
+    <div class="section-header markets">
+      <span class="section-label markets">Markets</span>
+      <span class="section-title">2026년 5월 11일 — 주요 시장 뉴스</span>
+    </div>
+
+    <div class="market-data">
+      <div class="market-card">
+        <div class="index-name">S&P 500 선물</div>
+        <div class="index-val">7,412.75</div>
+        <div class="index-chg down">▼ 0.08%</div>
+      </div>
+      <div class="market-card">
+        <div class="index-name">Nasdaq 선물</div>
+        <div class="index-val">29,334.25</div>
+        <div class="index-chg up">▲ 0.01%</div>
+      </div>
+      <div class="market-card">
+        <div class="index-name">Dow 선물</div>
+        <div class="index-val">49,614.00</div>
+        <div class="index-chg down">▼ 0.15%</div>
+      </div>
+      <div class="market-card">
+        <div class="index-name">실업률 (4월)</div>
+        <div class="index-val">4.3%</div>
+        <div class="index-chg up">유지 · 예상치 상회</div>
+      </div>
+    </div>
+
+    <div class="articles-grid">
+
+      <div class="article-card featured">
+        <div class="article-tag tag-markets">시황</div>
+        <div class="article-title">S&P 500·Nasdaq, 6주 연속 상승 마감…사상 최고치 경신</div>
+        <div class="article-summary">
+          지난 금요일 S&P 500은 0.84% 올라 7,398.93으로 마감했고 Nasdaq Composite은 1.71% 상승해 26,247.08을 기록했다. 두 지수 모두 장중 사상 최고치를 경신하며 6주 연속 주간 상승이라는 기록을 세웠다. Nasdaq 주간 상승률은 4.5%, S&P 500은 2.3%였다. AI 인프라 수요 기대와 4월 고용 지표 호조가 주요 상승 동력으로 작용했다. 오늘 선물은 소폭 하락 출발해 숨 고르기 양상을 보이고 있다.
+        </div>
+        <div class="article-meta">
+          <span class="source">CNBC / Yahoo Finance</span><span class="dot">·</span>
+          <span>2026년 5월 8일 종가</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-markets">고용</div>
+        <div class="article-title">4월 고용, 시장 예상 상회…소매·헬스케어 주도</div>
+        <div class="article-summary">4월 비농업 신규 고용이 예상치를 웃돌았다. 소매업과 헬스케어 부문이 고용을 이끌었고 실업률은 4.3%로 유지됐다. 이 데이터가 증시 랠리의 핵심 촉매제로 작용했다.</div>
+        <div class="article-meta">
+          <span class="source">Schwab / CNBC</span><span class="dot">·</span><span>노동부 공식 발표</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-markets">무역·정책</div>
+        <div class="article-title">미 법원, 트럼프 10% 일괄 관세 '불법' 판결</div>
+        <div class="article-summary">미 무역법원이 트럼프 행정부의 10% 전 세계 일괄 관세가 1972년 무역법상 근거가 없다고 판결했다. 예상 관세 수입 및 미국 재정 전망에 대한 불확실성이 커지고 있다.</div>
+        <div class="article-meta">
+          <span class="source">Financial Times</span><span class="dot">·</span><span>정책·무역</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-markets">지정학</div>
+        <div class="article-title">미 해군, 이란 유조선 봉쇄 돌파 저지…원유 시장 주시</div>
+        <div class="article-summary">미 해군 전투기가 이란 국적 유조선의 해상 봉쇄 돌파 시도를 저지했다. 중동 지정학 리스크 고조로 원유 가격 변동성과 글로벌 공급망 불안이 지속되고 있다.</div>
+        <div class="article-meta">
+          <span class="source">FNArena</span><span class="dot">·</span><span>지정학</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-markets">반도체</div>
+        <div class="article-title">반도체주 시총 주간 $4000억 증가…Micron $700 첫 돌파</div>
+        <div class="article-summary">Micron이 처음으로 주당 700달러를 넘어섰고, AMD 시총도 7000억 달러를 돌파했다. 한 주 동안 주요 반도체주 시가총액 합산이 4000억 달러 이상 증가했다. AI 데이터센터 투자 수요 확대가 배경이다.</div>
+        <div class="article-meta">
+          <span class="source">FNArena / CNBC</span><span class="dot">·</span><span>섹터 분석</span>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="article-tag tag-markets">이번 주 주목</div>
+        <div class="article-title">이번 주 주요 일정: CPI·실적 220건·이란 외교 동향</div>
+        <div class="article-summary">이번 주(5/11~15)는 소비자물가지수(CPI) 발표, Constellation Energy·Circle Internet Group 등 220건의 기업 실적 발표, 이란 관련 외교 협상 결과가 시장 방향을 결정할 핵심 변수로 꼽힌다.</div>
+        <div class="article-meta">
+          <span class="source">CNBC</span><span class="dot">·</span><span>주간 전망</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="container">
+    <strong>FT News Digest</strong> — 2026년 5월 11일 (월) 기준<br />
+    본 페이지는 Financial Times(ft.com) Companies, Technology, Markets 섹션의 주요 뉴스를 수집·정리한 비공식 요약본입니다.
+    원문 기사 열람은 ft.com 구독이 필요합니다. 시세 데이터는 장 개시 전 선물 기준이며 실제 거래 정보와 다를 수 있습니다.<br /><br />
+    출처: Financial Times, CNBC, Yahoo Finance, CNN Business, FactSet, FNArena, Microsoft, 9to5Mac, Tom's Hardware
+  </div>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.tab-btn, .tab-link');
+  const panels = document.querySelectorAll('.section-panel');
+
+  function activateTab(tabId) {
+    tabs.forEach(t => t.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('visible'));
+
+    document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(t => t.classList.add('active'));
+    const panel = document.getElementById(`panel-${tabId}`);
+    if (panel) panel.classList.add('visible');
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', e => {
+      e.preventDefault();
+      activateTab(tab.dataset.tab);
+    });
+  });
+
+  // default
+  activateTab('all');
+</script>
+
+</body>
+</html>
